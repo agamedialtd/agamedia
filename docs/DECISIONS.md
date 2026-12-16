@@ -36,3 +36,16 @@ One row per decision that changes the build. A decision changes here first, with
 | Pricing required on solutions pages vs unvalidated pricing | Approach only, no figures |
 | Eight-step form vs mobile conversion | Five steps, conditional branches |
 | Neon Auth recommended vs beta status | Spike at Stage 11, Better Auth default |
+
+## Platform facts discovered during Stage 1 (Next.js 16.5.2)
+
+These are not preferences; they are how this version behaves. Recorded so later stages do not fight the framework.
+
+| ID | Fact | Consequence |
+|---|---|---|
+| D20 | Middleware is now `proxy.ts`; the `middleware` convention is deprecated. | Admin route protection goes in `proxy.ts` at Stage 11/12. |
+| D21 | `next lint` is gone; ESLint runs through the CLI. | Already wired as `npm run lint`. |
+| D22 | `cacheComponents: true` is on in this scaffold and the `dynamic` route export is not supported with it. | Request-time work uses `connection()`; caching uses `use cache` and cache lifetimes, not `revalidate` exports. Stage 6 adapts. |
+| D23 | `params`, `searchParams`, `cookies()` and `headers()` are asynchronous. | Every page and route awaits them; no synchronous access anywhere. |
+| D24 | Route Handlers are request-time by default and prerendered only when they touch no runtime data. | `/api/health` calls `connection()` so it reflects the deployment, not the build machine. |
+| D25 | Next ships version-matched docs in `node_modules/next/dist/docs/` and regenerates `AGENTS.md` pointing at them. | Read those before new routing or data code. |
