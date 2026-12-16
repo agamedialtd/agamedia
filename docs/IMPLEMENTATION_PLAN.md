@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0 complete, Stage 1 complete (Next.js 16 scaffold verified), Stage 2 not started
+**Status:** approved 16 Dec 2026 · Stage 0 complete, Stage 1 complete, Stage 2 complete (tokens and primitives verified), Stage 3 not started
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---

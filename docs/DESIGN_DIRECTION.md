@@ -166,7 +166,7 @@ Every component ships with default, hover, focus-visible, active, disabled, load
 |---|---|---|
 | `Header` | light, scrolled | hairline base appears after 8px scroll, never hides |
 | `MobileNav` | dialog | focus trap, Escape, background inert, focus returns to trigger |
-| `Button` | primary, secondary, ghost | primary ink fill, secondary hairline, ghost text with arrow. All 44px min height |
+| `Button` | primary, secondary, ghost, inverse, inverse-secondary | primary ink fill, secondary hairline, ghost text, inverse pair for the ink surface. All 44px min height. Variants are explicit because a Tailwind utility cannot be overridden by class order. |
 | `ArrowLink` | inline, block | underline offset 4px, arrow translates 4px on hover, none under reduced motion |
 | `SectionLabel` | default | hairline with an interrupting mono label, the brand's signature divider |
 | `ProjectCard` | large, row, list | metadata uses mono labels; hover reveals category and year, never hides the title |
