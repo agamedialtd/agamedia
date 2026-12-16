@@ -1,0 +1,45 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+build/
+dist/
+next-env.d.ts
+.turbo/
+
+# environment (never commit secrets)
+.env
+.env.*
+!.env.example
+.env.local
+.env.production.local
+
+# local asset drop zone (raw files, not served, not committed)
+assets-inbox/
+
+# test / tooling output
+coverage/
+.vercel
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# typescript
+*.tsbuildinfo
+
+# logs
+*.log
+npm-debug.log*
+
+# os / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

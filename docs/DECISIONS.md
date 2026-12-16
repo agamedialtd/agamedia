@@ -1,0 +1,38 @@
+# Decision register
+
+One row per decision that changes the build. A decision changes here first, with a date and a reason, then in the code.
+
+**Status values:** approved (build against it) · default (accepted proposed default, revisit if evidence changes) · pending (blocks the named stage) · superseded.
+
+| ID | Decision | Status | Impact if wrong | Stage |
+|---|---|---|---|---|
+| D1 | One motion stack: GSAP plus ScrollTrigger, Lenis for smoothing. No Framer Motion, Motion One or Vanta. | approved | two libraries competing for the same scroll | 14 |
+| D2 | Three.js and React Three Fiber only in the hero, gated by device capability, never on mobile. | approved | mobile performance regression | 14 |
+| D3 | Discovery form is five steps instead of eight, with conditional branches inside steps. | default | longer form, more drop-off on mobile | 11 |
+| D4 | No prices published at launch. Solutions pages state pricing approach only. | default | publishing unvalidated numbers | 9 |
+| D5 | No 24-hour response promise until delivery capacity is confirmed. | default | broken service promise | 11, 16 |
+| D6 | Insights section renders only when at least three articles are published. | approved | an empty section presented as finished | 4, 10 |
+| D7 | Better Auth (self-hosted, Drizzle adapter) is the default auth choice; Neon Auth 0.7.0-beta must beat it in the Stage 11 spike to be used. | default | schema ownership and upgrade risk | 11 |
+| D8 | Neon object storage is unverified. Fallback is Vercel Blob, behind one storage interface. | default | rework if storage assumptions change | 13 |
+| D9 | Analytics: Vercel Web Analytics (cookieless). Revisit only if funnels are needed. | default | consent banner added late | 16 |
+| D10 | Transactional email: Resend. Before it exists, admin notification is a database row plus dashboard badge. | default | enquiry notifications delayed | 11 |
+| D11 | Authored content is stored as restricted markdown-lite, rendered through an allowlisted renderer. No raw HTML. | approved | XSS through article content | 10 |
+| D12 | Admin content management is limited to projects, testimonials and articles. Not a general CMS. | approved | scope creep | 13 |
+| D13 | British English spelling and date format throughout. | approved | inconsistent voice | all |
+| D14 | Currency and price display | pending | cannot publish pricing | 9 |
+| D15 | NOC Voting Platform ownership framing (owned product vs client work) | pending | inaccurate case study | 7 |
+| D16 | Domain name | pending | deployment | 17 |
+| D17 | Founder photograph and testimonial author photographs | pending | weaker trust signals | 10 |
+| D18 | Logo lockup | pending | temporary typographic wordmark | 3 |
+| D19 | Business problem assessment ships only if Stage 15 is reached after everything else passes | default | none, it is droppable | 15 |
+
+## Resolved contradictions from the blueprint
+
+| Blueprint tension | Resolution |
+|---|---|
+| Avoid unnecessary animation libraries vs a cinematic 3D hero | One stack (GSAP) plus one scroll driver (Lenis) plus one 3D library used in exactly one place |
+| Premium corporate trust vs playful reference styling | Osmo contributes interaction craft only; palette, handwriting and tilt are refused |
+| Ten homepage sections vs no placeholder content | Sections hide themselves when content is unverified |
+| Pricing required on solutions pages vs unvalidated pricing | Approach only, no figures |
+| Eight-step form vs mobile conversion | Five steps, conditional branches |
+| Neon Auth recommended vs beta status | Spike at Stage 11, Better Auth default |

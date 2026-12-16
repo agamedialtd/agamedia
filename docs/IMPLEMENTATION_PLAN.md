@@ -1,0 +1,432 @@
+# AGA Media — Implementation Plan
+
+**Status:** approved 16 Dec 2026 · Stage 0 complete, Stage 1 not started
+**Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
+
+---
+
+## 1. How we work
+
+Every stage follows the same loop and nothing else:
+
+1. Read the stage scope.
+2. Implement only that scope.
+3. Run the repo checks: `npm run lint` -> `npm run typecheck` -> `npm run test` -> `npm run build`.
+4. Pass the stage acceptance criteria and the browser check at **360px and 1440px** (console errors, horizontal overflow, focus visible, reduced motion).
+5. `git commit` with a scoped message.
+6. Write a short handover: completed, files touched, decisions made, open issues, next stage.
+
+Rules that are not negotiable:
+
+- One stage per task. No stage starts until the previous stage passes.
+- Never publish invented numbers, outcomes, testimonials, team members or prices.
+- Anything that cannot be verified stays unpublished, and the section hides itself rather than showing a placeholder.
+- Every animation has a reduced-motion branch. Every interactive element is keyboard reachable.
+- Secrets live in `.env.local` and Vercel env only. Never in code, never in git, never in a screenshot.
+- If a decision in `DECISIONS.md` needs to change, it changes there first, with the reason.
+
+---
+
+## 2. Technical baseline
+
+Verified against npm on 16 Dec 2026 (snapshot, re-check before scaffolding):
+
+| Area | Choice | Version | Note |
+|---|---|---|---|
+| Framework | Next.js App Router | 16.5.2 | Server Components + Server Actions |
+| Language | TypeScript | 5.x | strict mode |
+| UI runtime | React | 19.3.1 | ships with Next 16 |
+| Styling | Tailwind CSS | 4.3.5 | CSS-first tokens via `@theme`, no JS config |
+| Database | Neon Postgres | - | dev branch + production branch |
+| ORM | Drizzle ORM / Kit | 0.45.4 / 0.31.11 | migrations committed to git |
+| DB driver | @neondatabase/serverless | 1.2.2 | pooled HTTP driver |
+| Validation | Zod | 4.6.7 | one schema shared by client and server |
+| Animation | GSAP + ScrollTrigger | 3.15.1 | the only motion library |
+| Smooth scroll | Lenis | 1.3.31 | desktop pointer devices only |
+| 3D | Three.js + React Three Fiber | 0.187.0 / 9.8.2 | hero only, lazily loaded |
+| Auth | decided at Stage 11 spike | - | Better Auth (stable) is the default proposal |
+| Hosting | Vercel | - | preview + production |
+
+Deliberately absent: Framer Motion, Motion One, Vanta, Swiper, a component-kit dependency, a general-purpose CMS, and any second 3D or animation library.
+
+Node: local machine has v26.15.0. `engines` will be pinned to `>=22 <27` and the first production build is validated before UI work begins.
+
+---
+
+## 3. Stage map
+
+| Stage | Name | Blueprint phase | Ships |
+|---|---|---|---|
+| 0 | Foundation | 0 | repo, docs, decision register, asset inbox |
+| 1 | Scaffold | 1 | Next.js + TS + Tailwind, checks wired, health route |
+| 2 | Design system | 2 | tokens + primitives + internal style guide route |
+| 3 | Shell | 3 | header, mobile nav, footer, skip link |
+| 4 | Homepage | 3 | all 10 sections, real copy, no 3D yet |
+| 5 | Data layer | 1 | Neon schema, migrations, seed |
+| 6 | Content read path | 4 | published-only repositories + caching |
+| 7 | Portfolio | 4 | /work + 5 case studies |
+| 8 | Testimonials | 5 | reusable, permission-gated |
+| 9 | Solutions | 5 | /solutions + 4 categories |
+| 10 | About + Insights | 3 | founder page, article index/template |
+| 11 | Auth spike + discovery form | 6, 7 | native enquiry system |
+| 12 | Admin dashboard + enquiries | 7 | protected pipeline management |
+| 13 | Content management | 8 | project/testimonial/article CRUD |
+| 14 | Visual experience | 9 | 3D hero, GSAP scroll, Lenis, cursor |
+| 15 | Business assessment | 10 | optional diagnostic |
+| 16 | SEO, security, QA | 11 | launch hygiene |
+| 17 | Deploy + handover | 12 | live site + runbook |
+---
+
+## 4. Stages
+
+### Stage 0 — Foundation
+
+**Objective:** a trustworthy repository and a written contract before any code.
+
+Scope: `git init` inside the project folder only · `.gitignore` (dependencies, build, env, asset inbox, tool output) · `README.md` · this plan · design direction · decision register · asset drop-off guide · `assets-inbox/` folder skeleton.
+
+Acceptance
+- [ ] Git repository root is the project folder, not Desktop or a parent folder.
+- [ ] `node_modules`, `.next`, `.env*` and `assets-inbox/` are ignored; a test file in `.env.local` does not appear in `git status`.
+- [ ] Docs describe the approved direction, the decisions and the stage order.
+- [ ] No application code, no dependencies, no configuration invented yet.
+
+Verification: `git status --short`, `git check-ignore -v .env.local node_modules assets-inbox`, manual read of the docs.
+
+---
+
+### Stage 1 — Scaffold
+
+**Objective:** a running, buildable Next.js application with checks wired.
+
+Scope: `create-next-app` (TypeScript, App Router, Tailwind 4, ESLint, `src/`, `@/*`) · scripts `dev`, `build`, `start`, `lint`, `typecheck`, `test` · Vitest · `engines` pin · root `layout.tsx` with fonts wired (no visual design yet) · `/api/health` returning app + db status (dev only) · error, not-found, loading routes.
+
+Acceptance
+- [ ] `npm run dev` serves 200 at `localhost:3000` with a clean console.
+- [ ] `npm run build` completes with no errors and no TypeScript errors.
+- [ ] `npm run lint` and `npm run typecheck` are clean.
+- [ ] No secret is present in any committed file.
+
+Verification: run all four scripts, Playwright load at 1440 and 360, confirm console is clean.
+
+---
+
+### Stage 2 — Design system
+
+**Objective:** the reusable visual foundation from `DESIGN_DIRECTION.md`.
+
+Scope: `@theme` tokens (colour, type scale, spacing, radii, motion, breakpoints) · fonts via `next/font` (Instrument Sans + Geist Mono) · primitives: Container, Grid, Section, SectionLabel, Button (3 variants x 4 states), ArrowLink, Tag, MediaFrame, Accordion, Field/Input/Textarea/Select/Checkbox/RadioCard · internal `/design-system` route (noindex, `no-store`) rendering every token and state.
+
+Acceptance
+- [ ] Every token and component state is visible on `/design-system`.
+- [ ] Focus is visible on every interactive element; contrast is 4.5:1 for text and 3:1 for large text.
+- [ ] 360 / 768 / 1440 render without horizontal overflow or overlap.
+- [ ] No animation beyond hover and focus feedback in this stage.
+
+Verification: Playwright screenshots at three widths, keyboard tab pass, recorded contrast values, axe scan on the style guide.
+
+---
+
+### Stage 3 — Shell
+
+**Objective:** navigation and footer that never break.
+
+Scope: sticky hairline header with logo slot + desktop nav + single CTA · mobile dialog nav (focus trap, background inert, scroll lock, Escape, focus return) · footer with sitemap columns, legal row, oversized wordmark slot · skip link · active-route state.
+
+Acceptance
+- [ ] All six primary routes reachable from desktop and mobile navigation.
+- [ ] Mobile menu fully operable by keyboard and screen reader.
+- [ ] Touch targets >= 44px; no layout shift on load; header does not trap or cover focus.
+- [ ] Reduced-motion: no open/close animation, state still changes.
+
+Verification: Playwright at 360 and 1440, keyboard walk, axe scan, scroll-to-bottom check for a hidden contact affordance.
+
+---
+
+### Stage 4 — Homepage
+
+**Objective:** the full conversion story, motion-free and content-real.
+
+Scope: all ten blueprint sections · hero text + static poster only · credibility strip · three business challenges · four solutions · selected work grid (from the seed content module) · testimonials slot (hidden until Stage 8) · approach (Discover / Strategise / Build / Optimise) · about excerpt · insights (hidden until three articles are published) · final CTA.
+
+Acceptance
+- [ ] Hero headline is server-rendered and is the largest contentful paint element.
+- [ ] Every section has one clear purpose; no invented statistics, logos or claims.
+- [ ] Sections with no verified content are absent, not empty.
+- [ ] No horizontal overflow at 360; typography hierarchy is legible at 320.
+- [ ] Copy passes the brand-voice rules in the blueprint section 1.5.
+
+Verification: build, Playwright at 360 and 1440, content checklist, Lighthouse mobile run recorded as a snapshot.
+
+---
+
+### Stage 5 — Data layer
+
+**Objective:** the schema from blueprint section 9.2, applied and reproducible.
+
+Scope: Neon project + `dev` branch (owner: user, Cline supplies exact steps) · Drizzle schema for `admin_user`, `project`, `project_media`, `testimonial`, `service`, `enquiry`, `enquiry_answer`, `enquiry_note`, `article`, `media_asset` · foreign keys, indexes, `created_at` / `updated_at` · migration files committed · idempotent seed for the five confirmed projects, all with `status = draft`.
+
+Acceptance
+- [ ] Migration applies cleanly to a fresh branch and is re-runnable.
+- [ ] Seed can run twice without duplicating rows.
+- [ ] Connection uses the pooled serverless driver and never reaches the client bundle.
+- [ ] `/api/health` reports database connectivity without leaking connection details.
+
+Verification: `drizzle-kit generate` + `migrate`, seed twice, health check, `grep` the client bundle for connection strings.
+
+---
+
+### Stage 6 — Content read path
+
+**Objective:** public pages read content through one server-side layer that cannot leak drafts.
+
+Scope: repository functions (`getPublishedProjects`, `getProjectBySlug`, `getPublishedTestimonials`, `getPublishedArticles`) · published-and-permitted filters baked in · `revalidateTag` caching · typed view models.
+
+Acceptance
+- [ ] No repository returns a draft, archived or unapproved record to a public route.
+- [ ] Requesting a draft slug returns 404, not a preview.
+- [ ] Unit tests cover the filters.
+
+Verification: unit tests, manual draft-slug request, `npm run build` output review.
+
+---
+
+### Stage 7 — Portfolio and case studies
+
+**Objective:** the trust engine of the site.
+
+Scope: `/work` listing with category filter · card variants (large media, compact row, list row) · `/work/[slug]` with the sixteen-part template, optional sections omitted when data is absent · related projects · next-project navigation · `notFound()` for unpublished · optimised images with explicit dimensions.
+
+Acceptance
+- [ ] All five confirmed projects have a unique URL and correct metadata.
+- [ ] Only verified fields render; missing sections disappear rather than showing empty headings.
+- [ ] Projects are not all presented as the same laptop mockup.
+- [ ] Images are responsive, lazily loaded and sized near their rendered dimension.
+
+Verification: link crawl, screenshots of each case study at 360 and 1440, Lighthouse on two projects.
+
+---
+
+### Stage 8 — Testimonials
+
+**Objective:** social proof that cannot be published without permission.
+
+Scope: testimonial component (single-object layout) · association to project, service or brand · permission and publication gate · homepage / case-study / solution placements.
+
+Acceptance
+- [ ] A testimonial with `permission_status != approved` or unpublished never renders anywhere.
+- [ ] Author name, role, organisation and related project display correctly when present.
+- [ ] Layout holds with a long quote and with no photograph.
+
+Verification: seeded unapproved record must not appear; unit test on the gate; visual check with extreme content.
+
+---
+
+### Stage 9 — Solutions
+
+**Objective:** four strong category pages, not twenty thin ones.
+
+Scope: `/solutions` index · `/solutions/market-entry`, `/digital-products`, `/business-systems`, `/market-visibility` from one template · problem, audience, deliverables, process, what the client receives, related projects, related testimonial, pricing approach, CTA.
+
+Acceptance
+- [ ] Every page answers the nine blueprint questions.
+- [ ] No price figures are published; only the pricing approach.
+- [ ] Internal links to work and enquiry are present and correct.
+
+Verification: content checklist per page, screenshots, link crawl.
+
+---
+
+### Stage 10 — About and Insights
+
+**Objective:** make the business feel real and start the evidence engine.
+
+Scope: `/about` (philosophy, approach to technology, founder, genuine photograph, experience, values) · `/insights` index + `/insights/[slug]` article template with safe content rendering · honest empty state.
+
+Acceptance
+- [ ] Nothing implies a large internal team or an invented history.
+- [ ] Empty insights index is designed, not broken.
+- [ ] Article content renders from a restricted subset (no raw HTML injection).
+
+Verification: screenshots, seeded article render, XSS attempt through the content field.
+---
+
+### Stage 11 — Auth spike, then discovery form
+
+**Objective:** replace the Google Form with a native enquiry system behind a validated auth choice.
+
+Part A, auth spike (time-boxed): compare Better Auth (self-hosted, Drizzle adapter, stable) against Neon Auth (0.7.0-beta). Criteria: session cookie hardening, middleware/proxy support on Next 16, schema ownership, upgrade risk, admin-only login. Record the outcome in `DECISIONS.md` before writing the form.
+
+Part B, the form: five steps (Contact, Business, Situation, Need, Outcome and budget) · conditional branches inside steps · one Zod schema shared by client and server · review before submit · Server Action with honeypot, submission time-trap, per-IP and per-identity rate limit · reference generator `AGA-YYMM-XXXX` · confirmation state · admin notification row.
+
+Acceptance
+- [ ] Completable one-handed on a 360px screen; progress and back-navigation always available.
+- [ ] Invalid payloads rejected server-side; error messages are specific and announced via `aria-live`.
+- [ ] A valid submission writes the enquiry, its answers and a reference, then shows confirmation.
+- [ ] The sixth request in a minute returns 429.
+- [ ] No personal data appears in logs or client-visible errors.
+- [ ] Budget questions are optional and never block submission.
+
+Verification: unit tests for schema, branch logic and reference generation with injected clock and randomness; Playwright happy path and two invalid paths; direct database assertion.
+
+---
+
+### Stage 12 — Admin dashboard and enquiry management
+
+Scope: `/admin` behind server-side session checks · dashboard counters (total, new, reviewing, qualified, published projects, published testimonials) · enquiry table with search, service and date filters, pagination · detail view · eight-state pipeline with timestamped transitions · private notes · archive.
+
+Acceptance
+- [ ] Unauthenticated requests redirect with no data rendered or flashed.
+- [ ] Every mutation re-checks the session server-side, not just the layout.
+- [ ] Status history records who and when.
+- [ ] Notes never appear in a public payload.
+- [ ] Tables remain usable at 360 (stacked rows, no horizontal scroll trap).
+
+Verification: unauthenticated request returns a redirect; forged POST without a session returns 401; Playwright auth flow; database assertions.
+
+---
+
+### Stage 13 — Content management
+
+Scope: project, testimonial and article CRUD · media upload with type and size validation · publish and unpublish · display order · featured flags · storage decision from the spike recorded in `DECISIONS.md`.
+
+Acceptance
+- [ ] Publishing in admin changes the public page after revalidation.
+- [ ] Unpublished content stays private.
+- [ ] Uploads are validated by MIME type and size server-side; no orphaned files.
+- [ ] Destructive actions require confirmation and are never one-click irrecoverable.
+
+Verification: end-to-end create-publish-view-unpublish cycle; invalid upload rejection; orphan check.
+
+---
+
+### Stage 14 — Visual experience
+
+**Objective:** the approved creative layer, gated so it never costs the sale.
+
+Scope: R3F hero (project or structure arranged in space, scroll-scrubbed) · GSAP scroll system (one context per page, reveal batching) · Lenis smoothing · project card hover metadata · footer wordmark parallax · optional cursor affordance on portfolio only.
+
+Gates: no WebGL under 1024px, when `prefers-reduced-motion: reduce`, when `navigator.deviceMemory < 4`, or when `saveData` is set. Poster fallback always present.
+
+Acceptance
+- [ ] Hero adds no more than 120KB gzipped JavaScript on desktop and 0KB on gated devices.
+- [ ] Largest contentful paint is unchanged from Stage 4.
+- [ ] `prefers-reduced-motion: reduce` produces identical content with zero animation and no smooth scrolling.
+- [ ] No scroll hijacking; scrollbar position stays truthful; keyboard navigation unaffected.
+- [ ] Motion uses transform and opacity only, at or under 300ms except the ceremonial hero.
+
+Verification: Playwright with `reducedMotion: reduce`, bundle report, frame timing during scroll, screenshots before and after.
+
+---
+
+### Stage 15 — Business problem assessment (optional, droppable)
+
+Scope: problem selection · two or three follow-ups · deterministic recommendation map to the four categories · results without contact capture · optional hand-off into the enquiry form.
+
+Acceptance
+- [ ] Recommendations derive from answers and are unit-tested.
+- [ ] No audit or diagnostic claims; language stays preliminary.
+- [ ] Results visible before any contact request.
+
+Verification: table-driven tests over every answer combination; Playwright run.
+
+---
+
+### Stage 16 — SEO, security, quality
+
+Scope: titles, descriptions, canonical, Open Graph, JSON-LD, sitemap, robots · security headers (CSP with `frame-ancestors none`, nosniff, Referrer-Policy, Permissions-Policy, no powered-by) · analytics choice · accessibility audit · broken-link crawl · 360 / 768 / 1440 pass.
+
+Acceptance
+- [ ] No route missing a title or description.
+- [ ] Headers verified on a real response, not just in config.
+- [ ] Zero critical axe findings; no horizontal overflow anywhere.
+- [ ] Every primary route reachable within two taps from the homepage on mobile.
+
+Verification: curl for headers, axe run per route, link crawl, Lighthouse snapshot recorded with a date.
+
+---
+
+### Stage 17 — Deploy and handover
+
+Scope: Vercel project · production Neon branch · environment variables · admin account creation · domain and HTTPS · runbook (deploy, migrate, backup, restore, rotate secrets) · handover document.
+
+Acceptance
+- [ ] Domain serves over HTTPS; form writes to production.
+- [ ] Admin login works and is rate-limited.
+- [ ] No development credentials exist in production.
+- [ ] Backup and restore procedure is written and has been tested once.
+
+Verification: production walkthrough of every primary route and one full enquiry; restore rehearsal on a branch.
+---
+
+## 5. Content order dependency
+
+Several stages ship structure before content exists. The rule is: build the component, hide the section, publish when verified.
+
+| Content | Needed by | If missing |
+|---|---|---|
+| Logo (SVG + mark) | Stage 3 | Typographic wordmark used instead |
+| Five project write-ups | Stage 7 | Project pages stay `draft`, cards hidden |
+| Project imagery | Stage 7 | Typographic project card, never a stock mockup |
+| Testimonial text + permission | Stage 8 | Testimonial system hidden everywhere |
+| Founder photograph | Stage 10 | About page ships without a portrait, copy carries it |
+| Pricing figures | Stage 9 | Approach only, no numbers |
+| Three articles | Stage 10 | Insights absent from navigation and homepage |
+
+---
+
+## 6. Asset workflow
+
+Raw files go to `assets-inbox/` and never leave it. That folder is git-ignored and not served.
+
+```
+assets-inbox/
+  brand/          logo.svg, logo-mark.svg, favicon source, brand notes
+  work/
+    noc-voting-platform/
+    okoiya/
+    goshbeth/
+    rccg-rehoboth-centre/
+    lush-hairs/
+  team/           founder photograph
+  testimonials/   author photographs
+  documents/      testimonial text, voice notes, anything written
+```
+
+Processing rule: originals are never published. Longest side is resized to 2400px maximum, converted to WebP at quality 80 with a JPEG fallback where required, stripped of EXIF, and written to `public/images/...` with a lower-case hyphenated name. Alt text is written by hand and stored beside the file reference in the database or the content module. See `ASSETS.md` for the exact checklist and dimension table.
+
+---
+
+## 7. Git workflow
+
+- One repository, project root only.
+- One commit per stage, message scoped to the stage: `feat(stage-07): portfolio listing and case study template`.
+- Never force-push, never reset or discard changes without asking, never commit `.env*`.
+- Before every commit: `git status` reviewed, checks green.
+- Tag each approved milestone: `v0.1-foundation`, `v0.2-public-site`, `v0.3-enquiry`, `v0.4-admin`, `v1.0-launch`.
+
+---
+
+## 8. Risk register
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Neon Auth beta churn | medium | high | Stage 11 spike, Better Auth fallback, auth isolated behind one module |
+| Neon object storage unverified | medium | medium | Vercel Blob fallback, storage behind one interface |
+| 3D hero hurts mobile performance | high if ungated | high | hard gates, poster fallback, JS budget in Stage 14 |
+| Missing portfolio content blocks launch | high | high | draft-first data model, sections hide, content collected in parallel |
+| Scope creep into a general CMS | medium | medium | CRUD limited to three entities |
+| Node 26 toolchain edge cases | low | medium | engines pin, build validated in Stage 1 before UI |
+| Copy drifting into agency clichés | medium | medium | brand-voice checklist applied at every content stage |
+
+---
+
+## 9. Definition of done for the whole project
+
+Blueprint section 16, plus: every stage checkbox above is ticked, `docs/` contains a current decision register, and a restore from backup has been rehearsed at least once.
+
+---
+
+## 10. Change control
+
+If a stage needs to deviate, stop, record the reason in `DECISIONS.md` with the date, get approval, then proceed. Silent deviations are the one thing that will make this plan worthless.
