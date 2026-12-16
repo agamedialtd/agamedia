@@ -49,3 +49,11 @@ These are not preferences; they are how this version behaves. Recorded so later 
 | D23 | `params`, `searchParams`, `cookies()` and `headers()` are asynchronous. | Every page and route awaits them; no synchronous access anywhere. |
 | D24 | Route Handlers are request-time by default and prerendered only when they touch no runtime data. | `/api/health` calls `connection()` so it reflects the deployment, not the build machine. |
 | D25 | Next ships version-matched docs in `node_modules/next/dist/docs/` and regenerates `AGENTS.md` pointing at them. | Read those before new routing or data code. |
+
+## Implementation rules learned in Stage 2
+
+| ID | Rule | Why |
+|---|---|---|
+| D26 | Tailwind utilities cannot be overridden by class order, so surface-specific styles get their own variant (`inverse`, `inverse-secondary`) instead of className overrides. | An override produced an invisible label on the ink surface. |
+| D27 | `SectionLabel` must wrap below 480px: the label shrinks, the hairline keeps a 24px minimum. | A non-shrinking label caused 38px of horizontal overflow at 360px. |
+| D28 | No `clsx` or `tailwind-merge`; `cn` is a plain join and conflicts are solved by design. | One less dependency, and conflicts are visible rather than silently resolved. |
