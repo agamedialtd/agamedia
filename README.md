@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 4 complete — homepage, eight live sections, two gated. Portfolio and case studies next.
+**Status:** Stage 5 in progress — schema, migration, seed and health check committed; live apply pending the Neon connection string.
 
 ## Documentation
 

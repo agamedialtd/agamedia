@@ -76,3 +76,13 @@ These are not preferences; they are how this version behaves. Recorded so later 
 | D35 | The credibility strip lists the five confirmed project names in mono type, with "Case studies in preparation". No logos, industries, technologies or partnerships appear. | Blueprint 3.1 allows those only when genuine; none are verified yet, and NOC's ownership framing is still pending (D15). |
 | D36 | The homepage ships eight of the ten blueprint sections. Testimonials and insights are absent until Stage 8 and three published articles (D6). | An empty testimonial or article shell reads as a broken site; the gates stay in place until real content exists. |
 | D37 | The hero poster is a static inline SVG with `aria-hidden`, and the H1 is plain server-rendered text. | The Stage 14 3D layer must fade in over a poster that already works; keeping the headline outside any client component keeps it the LCP element. |
+
+## Implementation rules learned in Stage 5
+
+| ID | Rule | Why |
+|---|---|---|
+| D38 | The seed writes only verified fields: name, slug, `status = draft`, `displayOrder`, `featured = false`. Client, industry, category, write-up, imagery, stack, outcomes and year stay null. Re-running is a no-op because the conflict target is the unique slug. | A seed that fills plausible-looking content becomes the source of invented copy the moment someone publishes it. |
+| D39 | `enquiry_status_event` ships in the initial migration even though blueprint 9.2 does not list it. | Stage 12 acceptance requires status history with who and when; adding the table now avoids a migration halfway through admin work. |
+| D40 | Dev-only tooling: `tsx` runs `scripts/db-migrate.ts` and `scripts/db-seed.ts` outside Next; `server-only` guards `src/db/index.ts`; a 40-line `src/lib/env-file.ts` loads `.env.local` instead of adding `dotenv`. | Next loads `.env.local` itself but the CLI scripts do not. `server-only` turns "connection string in the client bundle" into a build error rather than a review habit. |
+| D41 | `/api/health` returns 503 only when `DATABASE_URL` is configured but unreachable. A missing URL reports `not-configured` with 200. | A deployment that has not been given a database yet is a known state, not an outage; an unreachable database is an outage. Neither response includes error text, hosts or credentials. |
+| D42 | Migrations are applied with `npm run db:migrate` (Neon HTTP driver), not `drizzle-kit migrate`. drizzle-kit only generates SQL. | One driver and one env loader for every path, so the migration cannot succeed through a code path that production never uses. |

@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0–3 complete, Stage 4 complete (homepage verified at 320/360/1440, H1 is the LCP element), Stage 5 not started
+**Status:** approved 16 Dec 2026 · Stage 0–3 complete, Stage 4 complete, Stage 5 implemented (schema, migration, seed, health check) — live apply pending the Neon connection string
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
