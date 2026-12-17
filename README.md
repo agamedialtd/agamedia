@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 5 in progress — schema, migration, seed and health check committed; live apply pending the Neon connection string.
+**Status:** Stage 5 complete — Neon schema applied, seed idempotent (5 drafts), health check reports `database: ok`. Content read path next.
 
 ## Documentation
 
@@ -27,16 +27,26 @@ Raw files go in `assets-inbox/` (git-ignored, not served). Publishable, optimise
 
 ## Local setup
 
-Not applicable yet — the application is scaffolded in Stage 1. Once it exists:
-
 ```
 npm install
-npm run dev        # http://localhost:3000
+cp .env.example .env.local   # then add DATABASE_URL from your Neon branch
+npm run dev                  # http://localhost:3000
 npm run lint
 npm run typecheck
 npm run test
 npm run build
 ```
+
+Database, against the `dev` branch in `DATABASE_URL`:
+
+```
+npm run db:generate   # schema change -> new SQL in drizzle/
+npm run db:migrate    # apply pending migrations (Neon HTTP driver)
+npm run db:seed       # idempotent: five confirmed projects, all draft
+npm run db:check      # read-only: tables, project states, migrations recorded
+```
+
+`GET /api/health` reports `ok`, `error` or `not-configured` for the database, never a host or credential.
 
 ## Security rules
 

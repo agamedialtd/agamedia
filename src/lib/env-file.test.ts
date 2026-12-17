@@ -31,4 +31,10 @@ describe("parseEnvFile", () => {
   it("trims whitespace around key and value", () => {
     expect(parseEnvFile(" A = 1 ")).toEqual({ A: "1" });
   });
+
+  it("strips a byte order mark left by a Windows editor", () => {
+    expect(parseEnvFile("\uFEFFDATABASE_URL=postgresql://host/db")).toEqual({
+      DATABASE_URL: "postgresql://host/db",
+    });
+  });
 });

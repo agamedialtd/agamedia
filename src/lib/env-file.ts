@@ -6,8 +6,10 @@ import { resolve } from "node:path";
  * `db:seed`). Next loads `.env.local` itself; this makes the same file work for
  * both. Deliberately small: no multiline values, no interpolation.
  */
-export function parseEnvFile(source: string): Record<string, string> {
+export function parseEnvFile(rawSource: string): Record<string, string> {
   const result: Record<string, string> = {};
+  /* Windows editors add a BOM; without stripping it the first key never matches. */
+  const source = rawSource.replace(/^\uFEFF/, "");
 
   for (const rawLine of source.split(/\r?\n/)) {
     const line = rawLine.trim();

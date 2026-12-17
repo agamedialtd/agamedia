@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0–3 complete, Stage 4 complete, Stage 5 implemented (schema, migration, seed, health check) — live apply pending the Neon connection string
+**Status:** approved 16 Dec 2026 · Stage 0–4 complete, Stage 5 complete (schema applied to the Neon `dev` branch, seed idempotent, health `ok`), Stage 6 not started
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -167,10 +167,10 @@ Verification: build, Playwright at 360 and 1440, content checklist, Lighthouse m
 Scope: Neon project + `dev` branch (owner: user, Cline supplies exact steps) · Drizzle schema for `admin_user`, `project`, `project_media`, `testimonial`, `service`, `enquiry`, `enquiry_answer`, `enquiry_note`, `article`, `media_asset` · foreign keys, indexes, `created_at` / `updated_at` · migration files committed · idempotent seed for the five confirmed projects, all with `status = draft`.
 
 Acceptance
-- [ ] Migration applies cleanly to a fresh branch and is re-runnable.
-- [ ] Seed can run twice without duplicating rows.
-- [ ] Connection uses the pooled serverless driver and never reaches the client bundle.
-- [ ] `/api/health` reports database connectivity without leaking connection details.
+- [x] Migration applies cleanly to a fresh branch and is re-runnable.
+- [x] Seed can run twice without duplicating rows.
+- [x] Connection uses the pooled serverless driver and never reaches the client bundle.
+- [x] `/api/health` reports database connectivity without leaking connection details.
 
 Verification: `drizzle-kit generate` + `migrate`, seed twice, health check, `grep` the client bundle for connection strings.
 
