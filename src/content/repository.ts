@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { getDb } from "@/db";
-import { articles, projectMedia, projects, testimonials } from "@/db/schema";
+import { articles, projectMedia, projects, services, testimonials } from "@/db/schema";
 import {
   isPublicArticle,
   isPublicProject,
@@ -169,6 +169,9 @@ export async function getPublishedTestimonials(): Promise<PublishedTestimonial[]
   cacheLife("hours");
   cacheTag(contentTags.testimonials);
 
+  // A testimonial may reference a project or a service. The joins are gated on
+  // that record being published too, so a quote cannot preview a draft through
+  // its attribution line.
   const rows = await getDb()
     .select({
       status: testimonials.status,
@@ -179,8 +182,20 @@ export async function getPublishedTestimonials(): Promise<PublishedTestimonial[]
       organisation: testimonials.organisation,
       imagePath: testimonials.imagePath,
       featured: testimonials.featured,
+      projectSlug: projects.slug,
+      projectName: projects.name,
+      serviceSlug: services.slug,
+      serviceName: services.name,
     })
     .from(testimonials)
+    .leftJoin(
+      projects,
+      and(eq(testimonials.projectId, projects.id), eq(projects.status, "published")),
+    )
+    .leftJoin(
+      services,
+      and(eq(testimonials.serviceId, services.id), eq(services.status, "published")),
+    )
     .where(
       and(
         eq(testimonials.status, "published"),

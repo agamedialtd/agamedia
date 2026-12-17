@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0–6 complete · Stage 7 structure complete, **content-blocked** (no project write-ups or imagery supplied, so all five rows stay `draft`; listing renders its empty state and every project URL answers 404) · Stage 8 next but equally gated on testimonial content
+**Status:** approved 16 Dec 2026 · Stage 0–6 complete · Stage 7 complete against preview content, imagery still outstanding · Stage 8 complete (testimonial gate, homepage and case-study placements) · Stage 9 next. Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -198,7 +198,7 @@ Verification: unit tests, manual draft-slug request, `npm run build` output revi
 Scope: `/work` listing with category filter · card variants (large media, compact row, list row) · `/work/[slug]` with the sixteen-part template, optional sections omitted when data is absent · related projects · next-project navigation · `notFound()` for unpublished · optimised images with explicit dimensions.
 
 Acceptance
-- [ ] All five confirmed projects have a unique URL and correct metadata.
+- [x] All five confirmed projects have a unique URL and correct metadata.
 - [x] Only verified fields render; missing sections disappear rather than showing empty headings.
 - [x] Projects are not all presented as the same laptop mockup.
 - [ ] Images are responsive, lazily loaded and sized near their rendered dimension.
@@ -214,9 +214,9 @@ Verification: link crawl, screenshots of each case study at 360 and 1440, Lighth
 Scope: testimonial component (single-object layout) · association to project, service or brand · permission and publication gate · homepage / case-study / solution placements.
 
 Acceptance
-- [ ] A testimonial with `permission_status != approved` or unpublished never renders anywhere.
-- [ ] Author name, role, organisation and related project display correctly when present.
-- [ ] Layout holds with a long quote and with no photograph.
+- [x] A testimonial with `permission_status != approved` or unpublished never renders anywhere.
+- [x] Author name, role, organisation and related project display correctly when present.
+- [x] Layout holds with a long quote and with no photograph.
 
 Verification: seeded unapproved record must not appear; unit test on the gate; visual check with extreme content.
 

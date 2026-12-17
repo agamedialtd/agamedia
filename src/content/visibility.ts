@@ -47,6 +47,11 @@ export type PublishedTestimonial = {
   organisation: string | null;
   imagePath: string | null;
   featured: boolean;
+  /** Only set when the related project or service is itself published. */
+  projectSlug: string | null;
+  projectName: string | null;
+  serviceSlug: string | null;
+  serviceName: string | null;
 };
 
 /** An article as a public route is allowed to see it. */

@@ -7,6 +7,7 @@ import { Hero } from "@/components/home/hero";
 import { SelectedWork } from "@/components/home/selected-work";
 import { Solutions } from "@/components/home/solutions";
 import { Studio } from "@/components/home/studio";
+import { HomeTestimonials } from "@/components/home/testimonials";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -14,9 +15,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * All ten blueprint sections, motion-free. Two are deliberately absent until
- * their gates pass: testimonials (Stage 8, permission required) and insights
- * (D6, three published articles). Sections with no verified content stay out
+ * The homepage story, motion-free. Testimonials ship from Stage 8 and hide
+ * themselves when no quote is published and approved; insights stay absent until
+ * three articles are published (D6). Sections with no verified content stay out
  * rather than rendering an empty shell.
  */
 export default function HomePage() {
@@ -27,6 +28,7 @@ export default function HomePage() {
       <Challenges />
       <Solutions />
       <SelectedWork />
+      <HomeTestimonials />
       <Approach />
       <Studio />
       <FinalCta />

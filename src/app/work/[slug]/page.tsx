@@ -6,13 +6,15 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { Tag } from "@/components/ui/tag";
+import { Testimonial } from "@/components/testimonial/testimonial";
 import { absoluteUrl } from "@/lib/site";
 import {
   caseStudySections,
   nextProject,
   relatedProjects,
 } from "@/content/portfolio";
-import { getProjectBySlug, getPublishedProjects } from "@/content/repository";
+import { getProjectBySlug, getPublishedProjects, getPublishedTestimonials } from "@/content/repository";
+import { testimonialsForProject } from "@/content/testimonials";
 import type { PublishedProject } from "@/content/visibility";
 
 /**
@@ -60,7 +62,12 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
   const projects = await getPublishedProjects();
   const related = relatedProjects(projects, project);
   const next = nextProject(projects, project.slug);
-  const sections = caseStudySections(project, related, next);
+  const testimonials = testimonialsForProject(
+    await getPublishedTestimonials(),
+    project.slug,
+  );
+  const testimonial = testimonials[0] ?? null;
+  const sections = caseStudySections(project, related, next, testimonial !== null);
   const rows = facts(project);
 
   return (
@@ -197,6 +204,17 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
         </Section>
       ) : null}
 
+
+      {sections.testimonial && testimonial ? (
+        <Section tone="paper">
+          <Container>
+            <SectionLabel>In their words</SectionLabel>
+            <div className="mt-10 max-w-3xl">
+              <Testimonial testimonial={testimonial} variant="inline" />
+            </div>
+          </Container>
+        </Section>
+      ) : null}
 
       {sections.related || (sections.next && next) ? (
         <Section tone="alt">

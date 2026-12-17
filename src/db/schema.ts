@@ -139,6 +139,8 @@ export const testimonials = pgTable(
     authorRole: text("author_role"),
     organisation: text("organisation"),
     projectId: uuid("project_id").references(() => projects.id, { onDelete: "set null" }),
+    /** Blueprint 4.5 allows a testimonial to belong to a service instead of a project. */
+    serviceId: uuid("service_id").references(() => services.id, { onDelete: "set null" }),
     imagePath: text("image_path"),
     /** Publication is gated on this: anything not approved never renders (Stage 8). */
     permissionStatus: permissionStatus("permission_status").default("pending").notNull(),
@@ -150,6 +152,7 @@ export const testimonials = pgTable(
   },
   (table) => [
     index("testimonial_project_idx").on(table.projectId),
+    index("testimonial_service_idx").on(table.serviceId),
     index("testimonial_status_idx").on(table.status, table.permissionStatus),
   ],
 );

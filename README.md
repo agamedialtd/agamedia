@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 7 structure complete but content-blocked — `/work` listing, filters, three card variants and the case-study template are built and gated; all five projects remain `draft` until write-ups and imagery arrive, so the listing shows its empty state. Stage 6 repository and 404 gate live behind it.
+**Status:** Stage 8 complete — testimonial permission gate proven live, homepage and case-study placements shipped. The site is currently displaying **preview content**: `npm run db:demo` filled the five projects and added three approved sample testimonials. Run `npm run db:demo:clear` to return to five drafts before any real launch.
 
 ## Documentation
 
@@ -44,7 +44,11 @@ npm run db:generate   # schema change -> new SQL in drizzle/
 npm run db:migrate    # apply pending migrations (Neon HTTP driver)
 npm run db:seed       # idempotent: five confirmed projects, all draft
 npm run db:check      # read-only: tables, project states, migrations recorded
+npm run db:demo       # PREVIEW ONLY: publishes sample projects + testimonials
+npm run db:demo:clear # undo the preview: five drafts, sample quotes removed
 ```
+
+> `db:demo` writes fictional copy. Never deploy with it applied. It exists so the templates can be reviewed before real write-ups are supplied (DECISIONS D56).
 
 `GET /api/health` reports `ok`, `error` or `not-configured` for the database, never a host or credential.
 

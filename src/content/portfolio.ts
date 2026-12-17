@@ -17,6 +17,7 @@ export type CaseStudySectionKey =
   | "technology"
   | "media"
   | "outcomes"
+  | "testimonial"
   | "related"
   | "next"
   | "cta";
@@ -83,6 +84,7 @@ export function caseStudySections(
   project: PublishedProject,
   related: PublishedProject[],
   next: PublishedProject | null,
+  testimonial: boolean,
 ): Record<CaseStudySectionKey, boolean> {
   return {
     facts:
@@ -98,6 +100,7 @@ export function caseStudySections(
     technology: project.technologyStack.length > 0,
     media: project.media.length > 0,
     outcomes: project.verifiedOutcomes.length > 0,
+    testimonial,
     related: related.length > 0,
     next: next !== null,
     cta: true,

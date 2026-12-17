@@ -134,7 +134,7 @@ describe("nextProject", () => {
 
 describe("caseStudySections", () => {
   it("omits every section it cannot support", () => {
-    const sections = caseStudySections(project({ slug: "a", name: "A" }), [], null);
+    const sections = caseStudySections(project({ slug: "a", name: "A" }), [], null, false);
     expect(sections).toEqual({
       facts: false,
       challenge: false,
@@ -144,6 +144,7 @@ describe("caseStudySections", () => {
       technology: false,
       media: false,
       outcomes: false,
+      testimonial: false,
       related: false,
       next: false,
       cta: true,
@@ -166,7 +167,7 @@ describe("caseStudySections", () => {
       category: "Business Systems",
     });
     const other = project({ slug: "b", name: "B", category: "Business Systems" });
-    expect(caseStudySections(subject, [other], other)).toEqual({
+    expect(caseStudySections(subject, [other], other, true)).toEqual({
       facts: true,
       challenge: true,
       approach: true,
@@ -175,6 +176,7 @@ describe("caseStudySections", () => {
       technology: true,
       media: true,
       outcomes: true,
+      testimonial: true,
       related: true,
       next: true,
       cta: true,
@@ -182,9 +184,9 @@ describe("caseStudySections", () => {
   });
 
   it("treats a missing year as absent and a real year as present", () => {
-    expect(caseStudySections(project({ slug: "a", name: "A" }), [], null).facts).toBe(false);
+    expect(caseStudySections(project({ slug: "a", name: "A" }), [], null, false).facts).toBe(false);
     expect(
-      caseStudySections(project({ slug: "a", name: "A", completionYear: 2026 }), [], null).facts,
+      caseStudySections(project({ slug: "a", name: "A", completionYear: 2026 }), [], null, false).facts,
     ).toBe(true);
   });
 });

@@ -104,6 +104,10 @@ describe("view-model mappers", () => {
       organisation: null,
       imagePath: null,
       featured: false,
+      projectSlug: null,
+      projectName: null,
+      serviceSlug: null,
+      serviceName: null,
     };
     const testimonial = toPublishedTestimonial(row);
     expect(testimonial).not.toHaveProperty("status");
