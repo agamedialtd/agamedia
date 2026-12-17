@@ -1,4 +1,4 @@
-import type { Article, Project, Testimonial } from "@/db/schema";
+import type { Article, Project, ProjectMedia, Testimonial } from "@/db/schema";
 
 /**
  * The published-content read path. This module is pure: no database, no cache,
@@ -18,11 +18,25 @@ export type PublishedProject = {
   challenge: string | null;
   approach: string | null;
   solution: string | null;
+  agaRole: string | null;
   deliverables: string[];
   technologyStack: string[];
   verifiedOutcomes: string[];
   completionYear: number | null;
   featured: boolean;
+  media: PublishedProjectMedia[];
+};
+
+/**
+ * Publishable project imagery. Dimensions are required so a frame never shifts
+ * when an image loads, and alt text is required so an image is never announced
+ * as nothing (DESIGN_DIRECTION 10).
+ */
+export type PublishedProjectMedia = {
+  filePath: string;
+  altText: string;
+  width: number;
+  height: number;
 };
 
 /** A testimonial as a public route is allowed to see it. */
@@ -51,6 +65,20 @@ export type PublishedArticle = {
 /** Drafts and archived records never reach a public route. */
 export function isPublicProject(project: Pick<Project, "status">): boolean {
   return project.status === "published";
+}
+
+/**
+ * An image may be published only when it has a path, real alt text and known
+ * dimensions. Anything else stays out rather than rendering a guessed frame.
+ */
+export function isPublicProjectMedia(
+  media: Pick<ProjectMedia, "mediaType" | "filePath" | "altText" | "width" | "height">,
+): boolean {
+  if (media.mediaType !== "image") return false;
+  if (media.filePath.trim().length === 0) return false;
+  if (media.altText.trim().length === 0) return false;
+  if (media.width === null || media.height === null) return false;
+  return media.width > 0 && media.height > 0;
 }
 
 /**
@@ -88,9 +116,9 @@ function stripGates<T extends Record<string, unknown>, K extends keyof T>(
 }
 
 export function toPublishedProject(
-  row: PublishedProject & Pick<Project, "status">,
-): PublishedProject {
-  return stripGates(row, ["status"]);
+  row: Omit<PublishedProject, "media"> & Pick<Project, "status" | "id">,
+): Omit<PublishedProject, "media"> {
+  return stripGates(row, ["status", "id"]);
 }
 
 export function toPublishedTestimonial(

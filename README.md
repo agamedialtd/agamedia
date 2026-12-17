@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 6 complete — published-only repository (`src/content/repository.ts`), visibility rules unit-tested, draft and unknown slugs answer a real 404. Stage 7 next.
+**Status:** Stage 7 structure complete but content-blocked — `/work` listing, filters, three card variants and the case-study template are built and gated; all five projects remain `draft` until write-ups and imagery arrive, so the listing shows its empty state. Stage 6 repository and 404 gate live behind it.
 
 ## Documentation
 

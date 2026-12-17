@@ -1,17 +1,19 @@
 import "server-only";
 
-import { and, asc, desc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { getDb } from "@/db";
-import { articles, projects, testimonials } from "@/db/schema";
+import { articles, projectMedia, projects, testimonials } from "@/db/schema";
 import {
   isPublicArticle,
   isPublicProject,
+  isPublicProjectMedia,
   isPublicTestimonial,
   toPublishedProject,
   toPublishedTestimonial,
   type PublishedArticle,
   type PublishedProject,
+  type PublishedProjectMedia,
   type PublishedTestimonial,
 } from "@/content/visibility";
 
@@ -36,11 +38,53 @@ export const contentTags = {
  * Server Action; `revalidateTag` is not available in the browser or in proxy.
  * `max` serves stale content while revalidation runs, which is the right
  * trade-off for editorially updated pages.
+ *
+ * Deliberately unused until Stage 13's publish and unpublish actions exist;
+ * the tags above are already attached to every read.
  */
 export function revalidateContent(): void {
   for (const tag of Object.values(contentTags)) {
     revalidateTag(tag, "max");
   }
+}
+
+/**
+ * Imagery for the projects already on the page, in one query. Only ids of
+ * published rows are passed in, and the predicate drops files without alt text
+ * or known dimensions.
+ */
+async function readProjectMedia(
+  projectIds: string[],
+): Promise<Map<string, PublishedProjectMedia[]>> {
+  const grouped = new Map<string, PublishedProjectMedia[]>();
+  if (projectIds.length === 0) return grouped;
+
+  const rows = await getDb()
+    .select({
+      projectId: projectMedia.projectId,
+      mediaType: projectMedia.mediaType,
+      filePath: projectMedia.filePath,
+      altText: projectMedia.altText,
+      width: projectMedia.width,
+      height: projectMedia.height,
+    })
+    .from(projectMedia)
+    .where(inArray(projectMedia.projectId, projectIds))
+    .orderBy(asc(projectMedia.projectId), asc(projectMedia.displayOrder));
+
+  for (const row of rows) {
+    if (!isPublicProjectMedia(row) || row.width === null || row.height === null) continue;
+    const list = grouped.get(row.projectId) ?? [];
+    list.push({
+      filePath: row.filePath,
+      altText: row.altText,
+      width: row.width,
+      height: row.height,
+    });
+    grouped.set(row.projectId, list);
+  }
+
+  return grouped;
 }
 
 export async function getPublishedProjects(): Promise<PublishedProject[]> {
@@ -50,6 +94,7 @@ export async function getPublishedProjects(): Promise<PublishedProject[]> {
 
   const rows = await getDb()
     .select({
+      id: projects.id,
       status: projects.status,
       slug: projects.slug,
       name: projects.name,
@@ -60,6 +105,7 @@ export async function getPublishedProjects(): Promise<PublishedProject[]> {
       challenge: projects.challenge,
       approach: projects.approach,
       solution: projects.solution,
+      agaRole: projects.agaRole,
       deliverables: projects.deliverables,
       technologyStack: projects.technologyStack,
       verifiedOutcomes: projects.verifiedOutcomes,
@@ -73,7 +119,13 @@ export async function getPublishedProjects(): Promise<PublishedProject[]> {
   // The SQL filter and this predicate are deliberately both present: the
   // predicate is the tested rule, the clause keeps the unfiltered rows out of
   // the cache entry.
-  return rows.filter(isPublicProject).map(toPublishedProject);
+  const published = rows.filter(isPublicProject);
+  const media = await readProjectMedia(published.map((row) => row.id));
+
+  return published.map((row) => ({
+    ...toPublishedProject(row),
+    media: media.get(row.id) ?? [],
+  }));
 }
 
 export async function getProjectBySlug(slug: string): Promise<PublishedProject | null> {
@@ -83,6 +135,7 @@ export async function getProjectBySlug(slug: string): Promise<PublishedProject |
 
   const rows = await getDb()
     .select({
+      id: projects.id,
       status: projects.status,
       slug: projects.slug,
       name: projects.name,
@@ -93,6 +146,7 @@ export async function getProjectBySlug(slug: string): Promise<PublishedProject |
       challenge: projects.challenge,
       approach: projects.approach,
       solution: projects.solution,
+      agaRole: projects.agaRole,
       deliverables: projects.deliverables,
       technologyStack: projects.technologyStack,
       verifiedOutcomes: projects.verifiedOutcomes,
@@ -104,7 +158,10 @@ export async function getProjectBySlug(slug: string): Promise<PublishedProject |
     .limit(1);
 
   const row = rows.find(isPublicProject);
-  return row ? toPublishedProject(row) : null;
+  if (!row) return null;
+
+  const media = await readProjectMedia([row.id]);
+  return { ...toPublishedProject(row), media: media.get(row.id) ?? [] };
 }
 
 export async function getPublishedTestimonials(): Promise<PublishedTestimonial[]> {

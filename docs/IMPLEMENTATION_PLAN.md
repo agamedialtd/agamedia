@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0–5 complete · Stage 6 complete (published-only repository, draft slug answers 404, filters unit-tested) · Stage 7 next
+**Status:** approved 16 Dec 2026 · Stage 0–6 complete · Stage 7 structure complete, **content-blocked** (no project write-ups or imagery supplied, so all five rows stay `draft`; listing renders its empty state and every project URL answers 404) · Stage 8 next but equally gated on testimonial content
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -199,8 +199,8 @@ Scope: `/work` listing with category filter · card variants (large media, compa
 
 Acceptance
 - [ ] All five confirmed projects have a unique URL and correct metadata.
-- [ ] Only verified fields render; missing sections disappear rather than showing empty headings.
-- [ ] Projects are not all presented as the same laptop mockup.
+- [x] Only verified fields render; missing sections disappear rather than showing empty headings.
+- [x] Projects are not all presented as the same laptop mockup.
 - [ ] Images are responsive, lazily loaded and sized near their rendered dimension.
 
 Verification: link crawl, screenshots of each case study at 360 and 1440, Lighthouse on two projects.

@@ -70,7 +70,8 @@ describe("isPublicArticle", () => {
 
 describe("view-model mappers", () => {
   it("strip the project gate column", () => {
-    const row: PublishedProject & Pick<Project, "status"> = {
+    const row: Omit<PublishedProject, "media"> & Pick<Project, "status" | "id"> = {
+      id: "project-id",
       status: "published",
       slug: "okoiya",
       name: "Okoiya",
@@ -81,6 +82,7 @@ describe("view-model mappers", () => {
       challenge: null,
       approach: null,
       solution: null,
+      agaRole: null,
       deliverables: [],
       technologyStack: [],
       verifiedOutcomes: [],
@@ -88,6 +90,7 @@ describe("view-model mappers", () => {
       featured: false,
     };
     expect(toPublishedProject(row)).not.toHaveProperty("status");
+    expect(toPublishedProject(row)).not.toHaveProperty("id");
     expect(toPublishedProject(row).slug).toBe("okoiya");
   });
 

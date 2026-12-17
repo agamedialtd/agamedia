@@ -90,6 +90,12 @@ export const projects = pgTable(
     challenge: text("challenge"),
     approach: text("approach"),
     solution: text("solution"),
+    /**
+     * Blueprint 4.3 part 5 ("AGA's role"). Omitted from 9.2's field list, but the
+     * content checklist asks for it per project, so the case-study template
+     * cannot be honest without it (D50).
+     */
+    agaRole: text("aga_role"),
     deliverables: jsonb("deliverables").$type<string[]>().default([]).notNull(),
     technologyStack: jsonb("technology_stack").$type<string[]>().default([]).notNull(),
     verifiedOutcomes: jsonb("verified_outcomes").$type<string[]>().default([]).notNull(),
