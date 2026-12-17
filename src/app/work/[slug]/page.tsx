@@ -9,7 +9,7 @@ import { getProjectBySlug } from "@/content/repository";
  * The public gate for a case study (Stage 6). A draft, archived or missing slug
  * must answer 404, so the slug is resolved before the response starts.
  * `instant = false` is deliberate: this route has no meaningful static shell
- * because visibility has to be decided first (DECISIONS D45).
+ * because visibility has to be decided first (DECISIONS D48).
  *
  * The full sixteen-part case-study template is Stage 7. Until then a published
  * project shows its name, summary and a route onward — never placeholder copy.
