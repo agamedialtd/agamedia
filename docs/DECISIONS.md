@@ -57,3 +57,13 @@ These are not preferences; they are how this version behaves. Recorded so later 
 | D26 | Tailwind utilities cannot be overridden by class order, so surface-specific styles get their own variant (`inverse`, `inverse-secondary`) instead of className overrides. | An override produced an invisible label on the ink surface. |
 | D27 | `SectionLabel` must wrap below 480px: the label shrinks, the hairline keeps a 24px minimum. | A non-shrinking label caused 38px of horizontal overflow at 360px. |
 | D28 | No `clsx` or `tailwind-merge`; `cn` is a plain join and conflicts are solved by design. | One less dependency, and conflicts are visible rather than silently resolved. |
+
+## Implementation rules learned in Stage 3
+
+| ID | Rule | Why |
+|---|---|---|
+| D29 | Primary route map: `/`, `/solutions`, `/work`, `/about`, `/insights` and `/start-a-project`, with `/start-a-project` as the single header CTA. The blueprint names the six navigation items but never the enquiry URL. | The route model lives in one file (`src/lib/nav.ts`) and is unit-tested, so navigation, footer and later stages cannot drift apart. |
+| D30 | The mobile menu is a native `<dialog>` opened with `showModal()`, plus an explicit Tab loop. The platform supplies the inert background, Escape and focus return; we add the scroll lock, the backdrop, the close affordances and the wrap. | Chromium lets Tab leave the panel into browser chrome after the last item, so "native modal alone" is not a reliable focus trap. |
+| D31 | The footer wordmark is sized `18.8vw`, not the `22vw` in DESIGN_DIRECTION section 12, and is cropped at the bottom only. | At 22vw the word was 12% wider than the viewport and cut the final letter; the smaller size keeps the deliberate vertical crop without losing glyphs. |
+| D32 | The root layout owns the single `<main id="main-content">`; pages render sections, never their own `<main>`. | Guarantees one main landmark per page and one universal skip-link target instead of an id each page must remember. |
+| D33 | The legal row year is a constant in `src/lib/site.ts`, not `new Date()`. | Reading the clock in a server component makes every page request-time under `cacheComponents`; the year is reviewed at launch and each January. |

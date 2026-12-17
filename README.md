@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 0 complete — foundation and documentation. No application code yet.
+**Status:** Stage 3 complete — shell (header, mobile menu, footer, skip link). Homepage next.
 
 ## Documentation
 

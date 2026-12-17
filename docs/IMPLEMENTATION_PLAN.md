@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0 complete, Stage 1 complete, Stage 2 complete (tokens and primitives verified), Stage 3 not started
+**Status:** approved 16 Dec 2026 · Stage 0 complete, Stage 1 complete, Stage 2 complete, Stage 3 complete (shell verified at 360 and 1440), Stage 4 not started
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -134,10 +134,10 @@ Verification: Playwright screenshots at three widths, keyboard tab pass, recorde
 Scope: sticky hairline header with logo slot + desktop nav + single CTA · mobile dialog nav (focus trap, background inert, scroll lock, Escape, focus return) · footer with sitemap columns, legal row, oversized wordmark slot · skip link · active-route state.
 
 Acceptance
-- [ ] All six primary routes reachable from desktop and mobile navigation.
-- [ ] Mobile menu fully operable by keyboard and screen reader.
-- [ ] Touch targets >= 44px; no layout shift on load; header does not trap or cover focus.
-- [ ] Reduced-motion: no open/close animation, state still changes.
+- [x] All six primary routes reachable from desktop and mobile navigation.
+- [x] Mobile menu fully operable by keyboard and screen reader.
+- [x] Touch targets >= 44px; no layout shift on load; header does not trap or cover focus.
+- [x] Reduced-motion: no open/close animation, state still changes.
 
 Verification: Playwright at 360 and 1440, keyboard walk, axe scan, scroll-to-bottom check for a hidden contact affordance.
 

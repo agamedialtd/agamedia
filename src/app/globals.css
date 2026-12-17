@@ -70,6 +70,10 @@
 
   /* Breakpoints */
   --breakpoint-sm: 30rem;
+
+  /* Layout. The header is 4rem tall on mobile and 5rem from lg up; this token
+     carries the taller value and keeps focused content clear of the sticky bar. */
+  --header-height: 5rem;
 }
 
 @layer base {
@@ -96,6 +100,13 @@
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
+  }
+
+  /* The header is sticky, so anything the browser scrolls into view needs to
+     stop below it rather than underneath it. */
+  :focus,
+  [id] {
+    scroll-margin-top: calc(var(--header-height) + 0.5rem);
   }
 
   ::selection {

@@ -15,7 +15,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-5 py-16 sm:px-6 lg:px-8">
+    <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-5 py-16 sm:px-6 lg:px-8">
       <p className="font-mono text-xs uppercase tracking-[0.14em] text-zinc-500">
         Something went wrong
       </p>
@@ -36,6 +36,6 @@ export default function Error({
       {error.digest ? (
         <p className="mt-6 font-mono text-xs text-zinc-500">Reference: {error.digest}</p>
       ) : null}
-    </main>
+    </div>
   );
 }
