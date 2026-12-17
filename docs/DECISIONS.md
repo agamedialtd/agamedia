@@ -67,3 +67,12 @@ These are not preferences; they are how this version behaves. Recorded so later 
 | D31 | The footer wordmark is sized `18.8vw`, not the `22vw` in DESIGN_DIRECTION section 12, and is cropped at the bottom only. | At 22vw the word was 12% wider than the viewport and cut the final letter; the smaller size keeps the deliberate vertical crop without losing glyphs. |
 | D32 | The root layout owns the single `<main id="main-content">`; pages render sections, never their own `<main>`. | Guarantees one main landmark per page and one universal skip-link target instead of an id each page must remember. |
 | D33 | The legal row year is a constant in `src/lib/site.ts`, not `new Date()`. | Reading the clock in a server component makes every page request-time under `cacheComponents`; the year is reviewed at launch and each January. |
+
+## Implementation rules learned in Stage 4
+
+| ID | Rule | Why |
+|---|---|---|
+| D34 | Selected-work cards render only verified fields (name, completed status) and link to `/work` while `published` is false. Industry, category, imagery and outcome stay absent until Stage 7 verifies them. | A card with an invented category, or a link to an unwritten case study, is a lie or a 404. `projectHref()` is unit-tested. |
+| D35 | The credibility strip lists the five confirmed project names in mono type, with "Case studies in preparation". No logos, industries, technologies or partnerships appear. | Blueprint 3.1 allows those only when genuine; none are verified yet, and NOC's ownership framing is still pending (D15). |
+| D36 | The homepage ships eight of the ten blueprint sections. Testimonials and insights are absent until Stage 8 and three published articles (D6). | An empty testimonial or article shell reads as a broken site; the gates stay in place until real content exists. |
+| D37 | The hero poster is a static inline SVG with `aria-hidden`, and the H1 is plain server-rendered text. | The Stage 14 3D layer must fade in over a poster that already works; keeping the headline outside any client component keeps it the LCP element. |

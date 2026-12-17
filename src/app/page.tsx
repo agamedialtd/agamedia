@@ -1,18 +1,35 @@
+import type { Metadata } from "next";
+import { Approach } from "@/components/home/approach";
+import { Challenges } from "@/components/home/challenges";
+import { CredibilityStrip } from "@/components/home/credibility-strip";
+import { FinalCta } from "@/components/home/final-cta";
+import { Hero } from "@/components/home/hero";
+import { SelectedWork } from "@/components/home/selected-work";
+import { Solutions } from "@/components/home/solutions";
+import { Studio } from "@/components/home/studio";
 import { site } from "@/lib/site";
 
-export default function Home() {
+export const metadata: Metadata = {
+  description: site.description,
+};
+
+/**
+ * All ten blueprint sections, motion-free. Two are deliberately absent until
+ * their gates pass: testimonials (Stage 8, permission required) and insights
+ * (D6, three published articles). Sections with no verified content stay out
+ * rather than rendering an empty shell.
+ */
+export default function HomePage() {
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-5 py-16 sm:px-6 lg:px-8">
-      <p className="font-mono text-xs uppercase tracking-[0.14em] text-zinc-500">
-        Stage 1 of 17 — scaffold
-      </p>
-      <h1 className="mt-4 max-w-3xl text-4xl font-medium tracking-tight text-zinc-950 sm:text-5xl lg:text-6xl">
-        {site.name} — the website is being built in stages.
-      </h1>
-      <p className="mt-6 max-w-xl text-base leading-relaxed text-zinc-600">
-        This is the application scaffold. The design system arrives in stage 2 and the
-        homepage in stage 4. Nothing here is final copy.
-      </p>
-    </div>
+    <>
+      <Hero />
+      <CredibilityStrip />
+      <Challenges />
+      <Solutions />
+      <SelectedWork />
+      <Approach />
+      <Studio />
+      <FinalCta />
+    </>
   );
 }

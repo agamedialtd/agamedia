@@ -66,9 +66,16 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           <Link
             href={primaryCta.href}
+            aria-label={primaryCta.label}
             className="inline-flex h-11 items-center rounded-sm border border-line-strong px-3 text-small font-medium whitespace-nowrap text-ink transition-colors duration-150 ease-brand hover:border-ink motion-reduce:transition-none lg:hidden"
           >
-            {primaryCta.label}
+            {/* Below 480px the full label needs 118px and would eat the gutter. */}
+            <span aria-hidden className="sm:hidden">
+              Start
+            </span>
+            <span aria-hidden className="hidden sm:inline">
+              {primaryCta.label}
+            </span>
           </Link>
           {/* A wrapper carries the breakpoint: `hidden` cannot override the
               `inline-flex` baked into ButtonLink (DECISIONS D26). */}

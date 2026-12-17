@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0 complete, Stage 1 complete, Stage 2 complete, Stage 3 complete (shell verified at 360 and 1440), Stage 4 not started
+**Status:** approved 16 Dec 2026 · Stage 0–3 complete, Stage 4 complete (homepage verified at 320/360/1440, H1 is the LCP element), Stage 5 not started
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -150,11 +150,11 @@ Verification: Playwright at 360 and 1440, keyboard walk, axe scan, scroll-to-bot
 Scope: all ten blueprint sections · hero text + static poster only · credibility strip · three business challenges · four solutions · selected work grid (from the seed content module) · testimonials slot (hidden until Stage 8) · approach (Discover / Strategise / Build / Optimise) · about excerpt · insights (hidden until three articles are published) · final CTA.
 
 Acceptance
-- [ ] Hero headline is server-rendered and is the largest contentful paint element.
-- [ ] Every section has one clear purpose; no invented statistics, logos or claims.
-- [ ] Sections with no verified content are absent, not empty.
-- [ ] No horizontal overflow at 360; typography hierarchy is legible at 320.
-- [ ] Copy passes the brand-voice rules in the blueprint section 1.5.
+- [x] Hero headline is server-rendered and is the largest contentful paint element.
+- [x] Every section has one clear purpose; no invented statistics, logos or claims.
+- [x] Sections with no verified content are absent, not empty.
+- [x] No horizontal overflow at 360; typography hierarchy is legible at 320.
+- [x] Copy passes the brand-voice rules in the blueprint section 1.5.
 
 Verification: build, Playwright at 360 and 1440, content checklist, Lighthouse mobile run recorded as a snapshot.
 

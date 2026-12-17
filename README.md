@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 3 complete — shell (header, mobile menu, footer, skip link). Homepage next.
+**Status:** Stage 4 complete — homepage, eight live sections, two gated. Portfolio and case studies next.
 
 ## Documentation
 
