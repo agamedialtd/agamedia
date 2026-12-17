@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0–4 complete, Stage 5 complete (schema applied to the Neon `dev` branch, seed idempotent, health `ok`), Stage 6 not started
+**Status:** approved 16 Dec 2026 · Stage 0–5 complete · Stage 6 complete (published-only repository, draft slug answers 404, filters unit-tested) · Stage 7 next
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -183,9 +183,9 @@ Verification: `drizzle-kit generate` + `migrate`, seed twice, health check, `gre
 Scope: repository functions (`getPublishedProjects`, `getProjectBySlug`, `getPublishedTestimonials`, `getPublishedArticles`) · published-and-permitted filters baked in · `revalidateTag` caching · typed view models.
 
 Acceptance
-- [ ] No repository returns a draft, archived or unapproved record to a public route.
-- [ ] Requesting a draft slug returns 404, not a preview.
-- [ ] Unit tests cover the filters.
+- [x] No repository returns a draft, archived or unapproved record to a public route.
+- [x] Requesting a draft slug returns 404, not a preview.
+- [x] Unit tests cover the filters.
 
 Verification: unit tests, manual draft-slug request, `npm run build` output review.
 

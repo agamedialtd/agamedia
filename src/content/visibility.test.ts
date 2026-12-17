@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+import type { Article, Project, Testimonial } from "@/db/schema";
+import {
+  isPublicArticle,
+  isPublicProject,
+  isPublicTestimonial,
+  toPublishedProject,
+  toPublishedTestimonial,
+  type PublishedProject,
+  type PublishedTestimonial,
+} from "./visibility";
+
+type ProjectStatus = Project["status"];
+type PublicationStatus = Testimonial["status"];
+type PermissionStatus = Testimonial["permissionStatus"];
+
+const projectStatuses: ProjectStatus[] = ["draft", "published", "archived"];
+const testimonialStatuses: PublicationStatus[] = ["draft", "published", "archived"];
+const permissionStatuses: PermissionStatus[] = ["pending", "approved", "declined"];
+
+describe("isPublicProject", () => {
+  it("admits only published projects", () => {
+    for (const status of projectStatuses) {
+      expect(isPublicProject({ status })).toBe(status === "published");
+    }
+  });
+});
+
+describe("isPublicTestimonial", () => {
+  it("requires published status and approved permission together", () => {
+    for (const status of testimonialStatuses) {
+      for (const permissionStatus of permissionStatuses) {
+        expect(isPublicTestimonial({ status, permissionStatus })).toBe(
+          status === "published" && permissionStatus === "approved",
+        );
+      }
+    }
+  });
+
+  it("keeps a published but unapproved testimonial private", () => {
+    expect(isPublicTestimonial({ status: "published", permissionStatus: "pending" })).toBe(false);
+    expect(isPublicTestimonial({ status: "published", permissionStatus: "declined" })).toBe(false);
+  });
+});
+
+describe("isPublicArticle", () => {
+  const now = new Date("2026-12-17T12:00:00.000Z");
+  const article = (status: Article["status"], publishedAt: Date | null) =>
+    isPublicArticle({ status, publishedAt }, now);
+
+  it("requires a publication timestamp", () => {
+    expect(article("published", null)).toBe(false);
+  });
+
+  it("does not admit a draft or archived article even when timestamped", () => {
+    const past = new Date(now.getTime() - 1000);
+    expect(article("draft", past)).toBe(false);
+    expect(article("archived", past)).toBe(false);
+  });
+
+  it("becomes public exactly at its timestamp", () => {
+    expect(article("published", new Date(now.getTime() - 1000))).toBe(true);
+    expect(article("published", now)).toBe(true);
+  });
+
+  it("keeps a scheduled article private until its timestamp arrives", () => {
+    expect(article("published", new Date(now.getTime() + 1000))).toBe(false);
+  });
+});
+
+describe("view-model mappers", () => {
+  it("strip the project gate column", () => {
+    const row: PublishedProject & Pick<Project, "status"> = {
+      status: "published",
+      slug: "okoiya",
+      name: "Okoiya",
+      client: null,
+      industry: null,
+      category: null,
+      summary: null,
+      challenge: null,
+      approach: null,
+      solution: null,
+      deliverables: [],
+      technologyStack: [],
+      verifiedOutcomes: [],
+      completionYear: null,
+      featured: false,
+    };
+    expect(toPublishedProject(row)).not.toHaveProperty("status");
+    expect(toPublishedProject(row).slug).toBe("okoiya");
+  });
+
+  it("strip both testimonial gate columns", () => {
+    const row: PublishedTestimonial & Pick<Testimonial, "status" | "permissionStatus"> = {
+      status: "published",
+      permissionStatus: "approved",
+      quote: "They shipped what they promised.",
+      authorName: "A. Client",
+      authorRole: null,
+      organisation: null,
+      imagePath: null,
+      featured: false,
+    };
+    const testimonial = toPublishedTestimonial(row);
+    expect(testimonial).not.toHaveProperty("status");
+    expect(testimonial).not.toHaveProperty("permissionStatus");
+    expect(testimonial.authorName).toBe("A. Client");
+  });
+});

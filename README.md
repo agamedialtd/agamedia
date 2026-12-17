@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 5 complete — Neon schema applied, seed idempotent (5 drafts), health check reports `database: ok`. Content read path next.
+**Status:** Stage 6 complete — published-only repository (`src/content/repository.ts`), visibility rules unit-tested, draft and unknown slugs answer a real 404. Stage 7 next.
 
 ## Documentation
 
