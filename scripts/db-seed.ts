@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
-import { projects } from "@/db/schema";
-import { projectSeed } from "@/db/seed-data";
+import { projects, services } from "@/db/schema";
+import { projectSeed, serviceSeed } from "@/db/seed-data";
 import { loadEnvFile } from "@/lib/env-file";
 
 /**
@@ -18,16 +18,23 @@ async function main() {
 
   const db = drizzle(neon(url));
 
-  const inserted = await db
+  const projectsInserted = await db
     .insert(projects)
     .values(projectSeed)
     .onConflictDoNothing({ target: projects.slug })
     .returning({ slug: projects.slug });
 
-  const rows = await db.select({ slug: projects.slug }).from(projects);
+  const servicesInserted = await db
+    .insert(services)
+    .values(serviceSeed)
+    .onConflictDoNothing({ target: services.slug })
+    .returning({ slug: services.slug });
+
+  const projectRows = await db.select({ slug: projects.slug }).from(projects);
+  const serviceRows = await db.select({ slug: services.slug }).from(services);
 
   console.log(
-    `Seed complete: ${inserted.length} inserted, ${rows.length} projects in total (all draft).`,
+    `Seed complete: ${projectsInserted.length} projects inserted (${projectRows.length} total, all draft), ${servicesInserted.length} service categories inserted (${serviceRows.length} total, published).`,
   );
 }
 

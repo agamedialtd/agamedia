@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0–6 complete · Stage 7 complete against preview content, imagery still outstanding · Stage 8 complete (testimonial gate, homepage and case-study placements) · Stage 9 next. Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
+**Status:** approved 16 Dec 2026 · Stage 0–8 complete · Stage 9 complete (`/solutions` index + four category pages from one template, no figures published) · Stage 10 next. Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -229,9 +229,9 @@ Verification: seeded unapproved record must not appear; unit test on the gate; v
 Scope: `/solutions` index · `/solutions/market-entry`, `/digital-products`, `/business-systems`, `/market-visibility` from one template · problem, audience, deliverables, process, what the client receives, related projects, related testimonial, pricing approach, CTA.
 
 Acceptance
-- [ ] Every page answers the nine blueprint questions.
-- [ ] No price figures are published; only the pricing approach.
-- [ ] Internal links to work and enquiry are present and correct.
+- [x] Every page answers the nine blueprint questions.
+- [x] No price figures are published; only the pricing approach.
+- [x] Internal links to work and enquiry are present and correct.
 
 Verification: content checklist per page, screenshots, link crawl.
 

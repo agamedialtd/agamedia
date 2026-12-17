@@ -136,6 +136,7 @@ export type TestimonialDemo = {
   quote: string;
   featured: boolean;
   projectSlug: string | null;
+  serviceSlug: string | null;
 };
 
 export const testimonialDemo: TestimonialDemo[] = [
@@ -147,6 +148,7 @@ export const testimonialDemo: TestimonialDemo[] = [
       "The awards round used to take a week of spreadsheets. It now takes an afternoon, and the results are easy to explain.",
     featured: true,
     projectSlug: "noc-voting-platform",
+    serviceSlug: null,
   },
   {
     authorName: "Sample Reviewer Two",
@@ -155,6 +157,47 @@ export const testimonialDemo: TestimonialDemo[] = [
     quote: "Bookings and stock are in one place now. I can see the week without asking anyone.",
     featured: false,
     projectSlug: "lush-hairs",
+    serviceSlug: null,
+  },
+  {
+    authorName: "Sample Reviewer Four",
+    authorRole: "Operations Manager",
+    organisation: "A services business",
+    quote:
+      "We stopped rebuilding the same report every Monday. The system produces it, and the team argues about the numbers instead of the spreadsheet.",
+    featured: false,
+    projectSlug: null,
+    serviceSlug: "business-systems",
+  },
+  {
+    authorName: "Sample Reviewer Five",
+    authorRole: "Marketing Lead",
+    organisation: "A retail brand",
+    quote:
+      "We launched on the date we promised, with a site that explained the business before anyone had to ask us a question.",
+    featured: false,
+    projectSlug: null,
+    serviceSlug: "market-entry",
+  },
+  {
+    authorName: "Sample Reviewer Six",
+    authorRole: "Product Lead",
+    organisation: "A membership organisation",
+    quote:
+      "The portal replaced a queue of emails. Members do the thing themselves now, and our team checks it rather than retypes it.",
+    featured: false,
+    projectSlug: null,
+    serviceSlug: "digital-products",
+  },
+  {
+    authorName: "Sample Reviewer Seven",
+    authorRole: "Growth Lead",
+    organisation: "A services company",
+    quote:
+      "We finally know which pages bring enquiries and which just bring visits. The difference changed what we wrote next.",
+    featured: false,
+    projectSlug: null,
+    serviceSlug: "market-visibility",
   },
   {
     authorName: "Sample Reviewer Three",
@@ -163,6 +206,7 @@ export const testimonialDemo: TestimonialDemo[] = [
     quote: "Clear questions, clear updates, and a build that did what the plan said.",
     featured: true,
     projectSlug: null,
+    serviceSlug: null,
   },
 ];
 

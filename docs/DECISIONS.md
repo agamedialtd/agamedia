@@ -119,4 +119,15 @@ These are not preferences; they are how this version behaves. Recorded so later 
 | D59 | Placements: homepage shows up to two quotes, featured first, and the whole section is absent when none is publishable; a case study shows one quote linked to that project; solution placements wait for Stage 9. | A section that cannot be filled hides itself (D36); solution pages do not exist yet. |
 | D60 | The Stage 8 gate was proven live: setting a quote to `permission_status = pending` removed it from the homepage, and setting another to `status = draft` removed it from both the homepage and the NOC case study while the project page still rendered. Both rows were then restored. | The predicate tests prove the rule; this proves the repository and the component actually use it. |
 
+## Implementation rules learned in Stage 9
+
+| ID | Rule | Why |
+|---|---|---|
+| D61 | The four category pages come from one template at `/solutions/[slug]`, prerendered from `generateStaticParams()` over the catalog; any other slug answers 404. The catalog lives in `src/content/services.ts` with the nine answers per category. | Four strong pages, not dozens of thin ones (blueprint 5); a single template keeps the answers comparable and the copy in one reviewable file. |
+| D62 | A category with no published project still renders its "Relevant projects" section with a plain sentence instead of hiding it. | The nine questions are the page contract; "none published yet" is an honest answer, and a hidden section reads as a missing part of the page. Everywhere else the hide-the-section rule stands. |
+| D63 | `pricingApproach` is prose only. A unit test asserts it contains no digit and no currency symbol, and the live check confirmed the pricing block is figure-free. | D4 says approach only until pricing is approved; a test is the difference between a rule and a hope. |
+| D64 | `db:seed` also inserts the four categories into `service` as published rows (idempotent on slug), and demo testimonials reference them. The catalog, not the table, is the source of page copy. | The table exists so quotes can attach to a service (D57) and Stage 13 can manage records; duplicating marketing copy in two places would create two truths. |
+| D65 | Solution pages link onward to `/work`, the relevant case studies and `/start-a-project`, plus the other three categories; the live link list was checked on each page. | The acceptance asks for links to work and enquiry; category-to-category navigation keeps the index unnecessary on every page. |
+
+
 

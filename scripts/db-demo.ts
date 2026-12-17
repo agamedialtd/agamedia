@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { eq, inArray } from "drizzle-orm";
-import { projects, testimonials } from "@/db/schema";
+import { projects, services, testimonials } from "@/db/schema";
 import { demoAuthorNames, projectDemo, testimonialDemo } from "@/db/demo-data";
 import { loadEnvFile } from "@/lib/env-file";
 
@@ -79,6 +79,15 @@ async function main() {
     .where(inArray(projects.slug, slugs));
   const bySlug = new Map(ids.map((row) => [row.slug, row.id]));
 
+  const serviceSlugs = testimonialDemo
+    .map((testimonial) => testimonial.serviceSlug)
+    .filter((slug): slug is string => Boolean(slug));
+  const serviceIds = await db
+    .select({ id: services.id, slug: services.slug })
+    .from(services)
+    .where(inArray(services.slug, serviceSlugs));
+  const serviceBySlug = new Map(serviceIds.map((row) => [row.slug, row.id]));
+
   await db.delete(testimonials).where(inArray(testimonials.authorName, demoAuthorNames));
   await db.insert(testimonials).values(
     testimonialDemo.map((testimonial, index) => ({
@@ -91,6 +100,7 @@ async function main() {
       featured: testimonial.featured,
       displayOrder: index,
       projectId: testimonial.projectSlug ? bySlug.get(testimonial.projectSlug) ?? null : null,
+      serviceId: testimonial.serviceSlug ? serviceBySlug.get(testimonial.serviceSlug) ?? null : null,
     })),
   );
 

@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 8 complete — testimonial permission gate proven live, homepage and case-study placements shipped. The site is currently displaying **preview content**: `npm run db:demo` filled the five projects and added three approved sample testimonials. Run `npm run db:demo:clear` to return to five drafts before any real launch.
+**Status:** Stage 9 complete — `/solutions` index and four category pages answer the nine blueprint questions from one template; pricing approach only, no figures. The site is displaying **preview content**: `npm run db:demo` published the five projects and seven sample testimonials. Run `npm run db:demo:clear` before any real launch.
 
 ## Documentation
 
@@ -42,7 +42,7 @@ Database, against the `dev` branch in `DATABASE_URL`:
 ```
 npm run db:generate   # schema change -> new SQL in drizzle/
 npm run db:migrate    # apply pending migrations (Neon HTTP driver)
-npm run db:seed       # idempotent: five confirmed projects, all draft
+npm run db:seed       # idempotent: five projects (draft) + four service categories
 npm run db:check      # read-only: tables, project states, migrations recorded
 npm run db:demo       # PREVIEW ONLY: publishes sample projects + testimonials
 npm run db:demo:clear # undo the preview: five drafts, sample quotes removed

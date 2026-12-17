@@ -64,6 +64,14 @@ export function relatedProjects(
     .slice(0, limit);
 }
 
+/** Same category name as the service page it belongs to; order is preserved. */
+export function projectsForCategory(
+  projects: PublishedProject[],
+  category: string,
+): PublishedProject[] {
+  return projects.filter((project) => project.category === category);
+}
+
 /** The next published project in display order, wrapping once. */
 export function nextProject(
   projects: PublishedProject[],

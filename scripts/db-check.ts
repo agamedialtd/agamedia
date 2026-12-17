@@ -29,12 +29,17 @@ async function main() {
     select status, count(*)::int as count from project group by status order by status
   `)) as unknown as { rows: Array<{ status: string; count: number }> };
 
+  const serviceStatuses = (await db.execute(sql`
+    select status, count(*)::int as count from service group by status order by status
+  `)) as unknown as { rows: Array<{ status: string; count: number }> };
+
   const migrations = (await db.execute(sql`
     select count(*)::int as count from drizzle.__drizzle_migrations
   `)) as unknown as { rows: Array<{ count: number }> };
 
   console.log(`tables (${tables.rows.length}): ${tables.rows.map((row) => row.table_name).join(", ")}`);
   for (const row of statuses.rows) console.log(`project ${row.status}: ${row.count}`);
+  for (const row of serviceStatuses.rows) console.log(`service ${row.status}: ${row.count}`);
   console.log(`migrations recorded: ${migrations.rows[0]?.count ?? 0}`);
 }
 

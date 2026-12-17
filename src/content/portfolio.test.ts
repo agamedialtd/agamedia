@@ -6,6 +6,7 @@ import {
   nextProject,
   projectCardVariant,
   projectCategories,
+  projectsForCategory,
   relatedProjects,
 } from "./portfolio";
 
@@ -188,6 +189,26 @@ describe("caseStudySections", () => {
     expect(
       caseStudySections(project({ slug: "a", name: "A", completionYear: 2026 }), [], null, false).facts,
     ).toBe(true);
+  });
+});
+
+
+describe("projectsForCategory", () => {
+  const projects = [
+    project({ slug: "a", name: "A", category: "Market Visibility" }),
+    project({ slug: "b", name: "B", category: "Business Systems" }),
+    project({ slug: "c", name: "C", category: "Market Visibility" }),
+  ];
+
+  it("keeps only that category, in order", () => {
+    expect(projectsForCategory(projects, "Market Visibility").map((p) => p.slug)).toEqual([
+      "a",
+      "c",
+    ]);
+  });
+
+  it("returns nothing when the category has no published project", () => {
+    expect(projectsForCategory(projects, "Market Entry")).toEqual([]);
   });
 });
 
