@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 9 complete — `/solutions` index and four category pages answer the nine blueprint questions from one template; pricing approach only, no figures. The site is displaying **preview content**: `npm run db:demo` published the five projects and seven sample testimonials. Run `npm run db:demo:clear` before any real launch.
+**Status:** Stage 10 complete — `/about` (philosophy, technology, founder-led operation; founder copy pending), `/insights` index with a designed empty state, article template with an allowlisted renderer, and the three-article homepage gate. Preview content is applied: `npm run db:demo` publishes five sample projects, seven sample testimonials and three sample articles. Run `npm run db:demo:clear` before any real launch.
 
 ## Documentation
 
@@ -44,8 +44,8 @@ npm run db:generate   # schema change -> new SQL in drizzle/
 npm run db:migrate    # apply pending migrations (Neon HTTP driver)
 npm run db:seed       # idempotent: five projects (draft) + four service categories
 npm run db:check      # read-only: tables, project states, migrations recorded
-npm run db:demo       # PREVIEW ONLY: publishes sample projects + testimonials
-npm run db:demo:clear # undo the preview: five drafts, sample quotes removed
+npm run db:demo       # PREVIEW ONLY: sample projects, testimonials, articles
+npm run db:demo:clear # undo the preview: five drafts, sample quotes and articles removed
 ```
 
 > `db:demo` writes fictional copy. Never deploy with it applied. It exists so the templates can be reviewed before real write-ups are supplied (DECISIONS D56).

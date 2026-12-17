@@ -207,6 +207,38 @@ export async function getPublishedTestimonials(): Promise<PublishedTestimonial[]
   return rows.filter(isPublicTestimonial).map(toPublishedTestimonial);
 }
 
+export async function getPublishedArticleBySlug(
+  slug: string,
+): Promise<PublishedArticle | null> {
+  "use cache";
+  cacheLife("days");
+  cacheTag(contentTags.articles);
+
+  const now = new Date();
+
+  const rows = await getDb()
+    .select({
+      status: articles.status,
+      title: articles.title,
+      slug: articles.slug,
+      excerpt: articles.excerpt,
+      content: articles.content,
+      coverImagePath: articles.coverImagePath,
+      category: articles.category,
+      seoTitle: articles.seoTitle,
+      seoDescription: articles.seoDescription,
+      publishedAt: articles.publishedAt,
+    })
+    .from(articles)
+    .where(and(eq(articles.slug, slug), eq(articles.status, "published")))
+    .limit(1);
+
+  const row = rows.find((candidate) => isPublicArticle(candidate, now));
+  if (!row || !row.publishedAt) return null;
+
+  return { ...row, publishedAt: row.publishedAt };
+}
+
 export async function getPublishedArticles(): Promise<PublishedArticle[]> {
   "use cache";
   cacheLife("hours");

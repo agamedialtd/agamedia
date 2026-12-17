@@ -129,5 +129,16 @@ These are not preferences; they are how this version behaves. Recorded so later 
 | D64 | `db:seed` also inserts the four categories into `service` as published rows (idempotent on slug), and demo testimonials reference them. The catalog, not the table, is the source of page copy. | The table exists so quotes can attach to a service (D57) and Stage 13 can manage records; duplicating marketing copy in two places would create two truths. |
 | D65 | Solution pages link onward to `/work`, the relevant case studies and `/start-a-project`, plus the other three categories; the live link list was checked on each page. | The acceptance asks for links to work and enquiry; category-to-category navigation keeps the index unnecessary on every page. |
 
+## Implementation rules learned in Stage 10
+
+| ID | Rule | Why |
+|---|---|---|
+| D66 | `/insights/[slug]` resolves before the response starts (`instant = false`) and returns 404 for a draft, archived, scheduled, unknown or closed article. The repository filter is `status = published`, a non-null `published_at` and `published_at <= now`. | A future-dated draft is a draft; the same gate as a case study keeps the status truthful. |
+| D67 | Article bodies are parsed by an allowlist: `##`/`###` headings, `-` bullets, `1.` ordered items, paragraphs, `**bold**` and `code`. There is no HTML branch and no link syntax; every string renders as React text. Unit tests feed five payloads (script tag, `img onerror`, `javascript:` link, heading payload, markdown link) and a live attempt was loaded in Playwright: zero injected `script`/`img` nodes, all payloads visible as characters. | D11 demands an allowlisted renderer; the test and the live attempt are the evidence, not the intention. |
+| D68 | `/about` ships philosophy, approach to technology and the founder-led operation from blueprint 1.4/1.5/15.7. Founder story, portrait, experience and values stay null in `src/content/about.ts` and their sections are absent. | The blueprint forbids pretending there is a large team; filling those sections with invented copy would break the same rule the section exists to satisfy. |
+| D69 | `/insights` always exists with a designed empty state; the homepage Insights section appears only at three published articles (D6). Navigation keeps its Stage 3 route model. | The acceptance explicitly asks for a designed empty index, so hiding the route would fail it; the homepage is where an empty section would read as a finished programme. |
+| D70 | Three sample articles live in `db:demo` alongside the projects and quotes; `db:demo:clear` removes them. The XSS and gate harnesses were temporary and are not committed. | Preview content stays reversible and confined to the demo script; verification leaves no invented article or payload behind. |
+
+
 
 

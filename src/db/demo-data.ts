@@ -211,3 +211,91 @@ export const testimonialDemo: TestimonialDemo[] = [
 ];
 
 export const demoAuthorNames = testimonialDemo.map((testimonial) => testimonial.authorName);
+
+export type ArticleDemo = {
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  publishedAt: string;
+};
+
+/** Sample articles for the Insights templates. Restricted markdown-lite only. */
+export const articleDemo: ArticleDemo[] = [
+  {
+    slug: "conversion-is-a-clarity-problem",
+    title: "Conversion is usually a clarity problem",
+    excerpt:
+      "Most sites do not lose enquiries because the button is the wrong colour. They lose them because a visitor cannot answer their own question in time.",
+    content: `## The first question is never the design
+
+A visitor arrives with one question. If the page answers it in the first screen, they stay long enough to read the second. If it does not, the design is irrelevant.
+
+**Clarity beats cleverness.** A sentence that says what the business does, for whom, and what happens next will outperform a page that only looks confident.
+
+- Say what the business sells in plain words.
+- Put the next step where the answer ends.
+- Remove anything that asks the visitor to work.
+
+## What to measure instead
+
+Do not start with a colour test. Start with the path:
+
+1. Where do visitors leave the page?
+2. What question does the page leave unanswered?
+3. What happens after an enquiry is sent?
+
+A conversion change that cannot be explained in one sentence is usually a change you cannot measure.`,
+    category: "Website conversion",
+    publishedAt: "2026-12-10T09:00:00.000Z",
+  },
+  {
+    slug: "automate-the-smallest-step-first",
+    title: "Automate the smallest step first",
+    excerpt:
+      "Business automation fails when it starts with a platform. Start with the step that costs the most time and the least thought.",
+    content: `## Follow the work before buying the tool
+
+The useful question is not "which automation platform should we use". It is "where does the week actually go".
+
+Watch one full cycle of the work: the order, the booking, the report. Note every handover. The step worth automating first is usually the smallest one.
+
+## The order that works
+
+- Remove the step entirely if nobody needs the output.
+- Automate the copy between two tools.
+- Then connect the tools properly.
+- Only then consider a new system.
+
+A dashboard built on a manual process is a faster view of the same problem.`,
+    category: "Business automation",
+    publishedAt: "2026-12-03T09:00:00.000Z",
+  },
+  {
+    slug: "pages-written-for-answer-engines",
+    title: "Pages written for answer engines",
+    excerpt:
+      "Search is no longer only a list of links. A page that answers a question directly is easier to quote, and easier to trust.",
+    content: `## Answer the question in the first paragraph
+
+Assistants and answer engines quote passages. If the answer is buried under an introduction, it will be quoted from someone else's page instead.
+
+## What a quotable page looks like
+
+- One clear question in the title.
+- The direct answer inside the first two sentences.
+- The reasoning after it, in short sections.
+- Named facts, dates and limits where they exist.
+
+## Technical still matters
+
+Crawlable pages, sensible headings and fast responses are the baseline. The content does the rest.
+
+**A page that cannot be summarised was not written for a reader.**`,
+    category: "Search visibility",
+    publishedAt: "2026-11-24T09:00:00.000Z",
+  },
+];
+
+export const demoArticleSlugs = articleDemo.map((article) => article.slug);

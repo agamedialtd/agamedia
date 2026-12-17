@@ -1,8 +1,14 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { eq, inArray } from "drizzle-orm";
-import { projects, services, testimonials } from "@/db/schema";
-import { demoAuthorNames, projectDemo, testimonialDemo } from "@/db/demo-data";
+import { articles, projects, services, testimonials } from "@/db/schema";
+import {
+  articleDemo,
+  demoArticleSlugs,
+  demoAuthorNames,
+  projectDemo,
+  testimonialDemo,
+} from "@/db/demo-data";
 import { loadEnvFile } from "@/lib/env-file";
 
 /**
@@ -27,6 +33,7 @@ async function main() {
 
   if (clearing) {
     await db.delete(testimonials).where(inArray(testimonials.authorName, demoAuthorNames));
+    await db.delete(articles).where(inArray(articles.slug, demoArticleSlugs));
     await db
       .update(projects)
       .set({
@@ -47,7 +54,7 @@ async function main() {
       })
       .where(inArray(projects.slug, slugs));
 
-    console.log("Demo content cleared: five projects back to draft, sample testimonials removed.");
+    console.log("Demo content cleared: five projects back to draft, sample testimonials and articles removed.");
     return;
   }
 
@@ -104,8 +111,21 @@ async function main() {
     })),
   );
 
+  await db.delete(articles).where(inArray(articles.slug, demoArticleSlugs));
+  await db.insert(articles).values(
+    articleDemo.map((article) => ({
+      slug: article.slug,
+      title: article.title,
+      excerpt: article.excerpt,
+      content: article.content,
+      category: article.category,
+      status: "published" as const,
+      publishedAt: new Date(article.publishedAt),
+    })),
+  );
+
   console.log(
-    `Demo content inserted: ${projectDemo.length} published projects, ${testimonialDemo.length} approved testimonials. Run npm run db:demo:clear to undo.`,
+    `Demo content inserted: ${projectDemo.length} published projects, ${testimonialDemo.length} approved testimonials, ${articleDemo.length} published articles. Run npm run db:demo:clear to undo.`,
   );
 }
 

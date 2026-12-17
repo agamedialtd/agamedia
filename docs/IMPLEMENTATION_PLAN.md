@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0–8 complete · Stage 9 complete (`/solutions` index + four category pages from one template, no figures published) · Stage 10 next. Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
+**Status:** approved 16 Dec 2026 · Stage 0–9 complete · Stage 10 complete for philosophy, technology and the founder-led operation, with the founder story, portrait, experience and values still awaiting founder copy · Insights index, article template, allowlisted renderer and the three-article homepage gate shipped · Stage 11 next. Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -244,9 +244,9 @@ Verification: content checklist per page, screenshots, link crawl.
 Scope: `/about` (philosophy, approach to technology, founder, genuine photograph, experience, values) · `/insights` index + `/insights/[slug]` article template with safe content rendering · honest empty state.
 
 Acceptance
-- [ ] Nothing implies a large internal team or an invented history.
-- [ ] Empty insights index is designed, not broken.
-- [ ] Article content renders from a restricted subset (no raw HTML injection).
+- [x] Nothing implies a large internal team or an invented history.
+- [x] Empty insights index is designed, not broken.
+- [x] Article content renders from a restricted subset (no raw HTML injection).
 
 Verification: screenshots, seeded article render, XSS attempt through the content field.
 ---

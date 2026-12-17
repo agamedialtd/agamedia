@@ -7,6 +7,7 @@ import { Hero } from "@/components/home/hero";
 import { SelectedWork } from "@/components/home/selected-work";
 import { Solutions } from "@/components/home/solutions";
 import { Studio } from "@/components/home/studio";
+import { HomeInsights } from "@/components/home/insights";
 import { HomeTestimonials } from "@/components/home/testimonials";
 import { site } from "@/lib/site";
 
@@ -31,6 +32,7 @@ export default function HomePage() {
       <HomeTestimonials />
       <Approach />
       <Studio />
+      <HomeInsights />
       <FinalCta />
     </>
   );
