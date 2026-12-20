@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0–9 complete · Stage 10 complete for philosophy, technology and the founder-led operation, with the founder story, portrait, experience and values still awaiting founder copy · Insights index, article template, allowlisted renderer and the three-article homepage gate shipped · Stage 11 next. Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
+**Status:** approved 16 Dec 2026 · Stage 0–13 complete · Stage 14 complete: the hero's 3D lattice is hand-written WebGL2 (D97), the reveal system is GSAP + ScrollTrigger with Lenis smoothed only on desktop pointer devices (D100), and every layer sits behind one tested capability gate. Measured on the 18 Dec 2026 build: hero layer 2.3KB gzipped against a 120KB budget, motion system 44.0KB, Lenis 6.1KB in its own chunk, and none of them in the homepage's first paint. Stage 15 next; it is optional and droppable (D19). Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -42,12 +42,12 @@ Verified against npm on 16 Dec 2026 (snapshot, re-check before scaffolding):
 | DB driver | @neondatabase/serverless | 1.2.2 | pooled HTTP driver |
 | Validation | Zod | 4.6.7 | one schema shared by client and server |
 | Animation | GSAP + ScrollTrigger | 3.15.1 | the only motion library |
-| Smooth scroll | Lenis | 1.3.31 | desktop pointer devices only |
-| 3D | Three.js + React Three Fiber | 0.187.0 / 9.8.2 | hero only, lazily loaded |
+| Smooth scroll | Lenis | 1.3.31 | own chunk, desktop pointer devices only (D100) |
+| 3D | WebGL2, hand-written | - | hero only, lazily loaded (D97: no 3D library fits the budget) |
 | Auth | decided at Stage 11 spike | - | Better Auth (stable) is the default proposal |
 | Hosting | Vercel | - | preview + production |
 
-Deliberately absent: Framer Motion, Motion One, Vanta, Swiper, a component-kit dependency, a general-purpose CMS, and any second 3D or animation library.
+Deliberately absent: Framer Motion, Motion One, Vanta, Swiper, a component-kit dependency, a general-purpose CMS, and any 3D or animation library beyond GSAP (D97, D100).
 
 Node: local machine has v26.15.0. `engines` will be pinned to `>=22 <27` and the first production build is validated before UI work begins.
 
@@ -260,12 +260,12 @@ Part A, auth spike (time-boxed): compare Better Auth (self-hosted, Drizzle adapt
 Part B, the form: five steps (Contact, Business, Situation, Need, Outcome and budget) · conditional branches inside steps · one Zod schema shared by client and server · review before submit · Server Action with honeypot, submission time-trap, per-IP and per-identity rate limit · reference generator `AGA-YYMM-XXXX` · confirmation state · admin notification row.
 
 Acceptance
-- [ ] Completable one-handed on a 360px screen; progress and back-navigation always available.
-- [ ] Invalid payloads rejected server-side; error messages are specific and announced via `aria-live`.
-- [ ] A valid submission writes the enquiry, its answers and a reference, then shows confirmation.
-- [ ] The sixth request in a minute returns 429.
-- [ ] No personal data appears in logs or client-visible errors.
-- [ ] Budget questions are optional and never block submission.
+- [x] Completable one-handed on a 360px screen; progress and back-navigation always available.
+- [x] Invalid payloads rejected server-side; error messages are specific and announced via `aria-live`.
+- [x] A valid submission writes the enquiry, its answers and a reference, then shows confirmation.
+- [x] The sixth request in a minute returns 429.
+- [x] No personal data appears in logs or client-visible errors.
+- [x] Budget questions are optional and never block submission.
 
 Verification: unit tests for schema, branch logic and reference generation with injected clock and randomness; Playwright happy path and two invalid paths; direct database assertion.
 
@@ -276,11 +276,11 @@ Verification: unit tests for schema, branch logic and reference generation with 
 Scope: `/admin` behind server-side session checks · dashboard counters (total, new, reviewing, qualified, published projects, published testimonials) · enquiry table with search, service and date filters, pagination · detail view · eight-state pipeline with timestamped transitions · private notes · archive.
 
 Acceptance
-- [ ] Unauthenticated requests redirect with no data rendered or flashed.
-- [ ] Every mutation re-checks the session server-side, not just the layout.
-- [ ] Status history records who and when.
-- [ ] Notes never appear in a public payload.
-- [ ] Tables remain usable at 360 (stacked rows, no horizontal scroll trap).
+- [x] Unauthenticated requests redirect with no data rendered or flashed.
+- [x] Every mutation re-checks the session server-side, not just the layout.
+- [x] Status history records who and when.
+- [x] Notes never appear in a public payload.
+- [x] Tables remain usable at 360 (stacked rows, no horizontal scroll trap).
 
 Verification: unauthenticated request returns a redirect; forged POST without a session returns 401; Playwright auth flow; database assertions.
 
@@ -291,10 +291,10 @@ Verification: unauthenticated request returns a redirect; forged POST without a 
 Scope: project, testimonial and article CRUD · media upload with type and size validation · publish and unpublish · display order · featured flags · storage decision from the spike recorded in `DECISIONS.md`.
 
 Acceptance
-- [ ] Publishing in admin changes the public page after revalidation.
-- [ ] Unpublished content stays private.
-- [ ] Uploads are validated by MIME type and size server-side; no orphaned files.
-- [ ] Destructive actions require confirmation and are never one-click irrecoverable.
+- [x] Publishing in admin changes the public page after revalidation.
+- [x] Unpublished content stays private.
+- [x] Uploads are validated by MIME type and size server-side; no orphaned files.
+- [x] Destructive actions require confirmation and are never one-click irrecoverable.
 
 Verification: end-to-end create-publish-view-unpublish cycle; invalid upload rejection; orphan check.
 
@@ -304,18 +304,22 @@ Verification: end-to-end create-publish-view-unpublish cycle; invalid upload rej
 
 **Objective:** the approved creative layer, gated so it never costs the sale.
 
-Scope: R3F hero (project or structure arranged in space, scroll-scrubbed) · GSAP scroll system (one context per page, reveal batching) · Lenis smoothing · project card hover metadata · footer wordmark parallax · optional cursor affordance on portfolio only.
+Scope: WebGL2 hero (structure arranged in space, scroll-scrubbed) · GSAP scroll system (one context per page, reveal batching) · Lenis smoothing · project card hover metadata · footer wordmark parallax · optional cursor affordance on portfolio only.
 
 Gates: no WebGL under 1024px, when `prefers-reduced-motion: reduce`, when `navigator.deviceMemory < 4`, or when `saveData` is set. Poster fallback always present.
 
 Acceptance
-- [ ] Hero adds no more than 120KB gzipped JavaScript on desktop and 0KB on gated devices.
-- [ ] Largest contentful paint is unchanged from Stage 4.
-- [ ] `prefers-reduced-motion: reduce` produces identical content with zero animation and no smooth scrolling.
-- [ ] No scroll hijacking; scrollbar position stays truthful; keyboard navigation unaffected.
-- [ ] Motion uses transform and opacity only, at or under 300ms except the ceremonial hero.
+- [x] Hero adds no more than 120KB gzipped JavaScript on desktop and 0KB on gated devices.
+- [x] Largest contentful paint is unchanged from Stage 4.
+- [x] `prefers-reduced-motion: reduce` produces identical content with zero animation and no smooth scrolling.
+- [x] No scroll hijacking; scrollbar position stays truthful; keyboard navigation unaffected.
+- [x] Motion uses transform and opacity only, at or under 300ms except the ceremonial hero.
 
 Verification: Playwright with `reducedMotion: reduce`, bundle report, frame timing during scroll, screenshots before and after.
+
+Shipped: `MotionRoot` (site layout) runs the gate and imports `scroll-system` only when it opens; `HeroVisual` keeps the poster as the base layer and imports `HeroScene` 300ms after paint; the lattice geometry lives in `src/lib/motion/lattice.ts`, the projection in `mat4.ts`. `Section`/`SectionLabel` carry `data-reveal`/`data-rule`, the footer wordmark carries `data-wordmark`, and `PortfolioCursor` mounts on `/work` only. `npm run check:bundle` is the repeatable budget report.
+
+Verified 18 Dec 2026 on the production build: 243 tests pass; `check:bundle` reports 2.3KB hero, 44.0KB motion, 6.1KB Lenis, and no motion or WebGL chunk in the homepage's first paint; Playwright at 1440 and 360 with `reducedMotion: reduce` — no console errors, no horizontal overflow, focus rings visible, canvas absent at 360 and under reduced motion, Home/End/PageUp/PageDown/Arrow keys move the page with Lenis active, and space or arrows typed in a form field stay in the field. Not verified: real-device frame timing (the automation window renders at roughly 1fps, so the frame-budget collapse was code-reviewed rather than observed) and Lighthouse.
 
 ---
 

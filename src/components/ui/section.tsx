@@ -27,7 +27,11 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className={cn("w-full", tones[tone], paddings[size], className)}>
+    <section
+      id={id}
+      data-reveal=""
+      className={cn("w-full", tones[tone], paddings[size], className)}
+    >
       {children}
     </section>
   );
@@ -63,6 +67,7 @@ export function SectionLabel({
       </p>
       <span
         aria-hidden
+        data-rule=""
         className={cn("h-px min-w-6 flex-1", isInk ? "bg-paper/20" : "bg-line")}
       />
     </div>

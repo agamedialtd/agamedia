@@ -1,7 +1,7 @@
 import "server-only";
 
 import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
-import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { cacheLife, cacheTag, updateTag } from "next/cache";
 import { getDb } from "@/db";
 import { articles, projectMedia, projects, services, testimonials } from "@/db/schema";
 import {
@@ -35,16 +35,15 @@ export const contentTags = {
 
 /**
  * Invalidate every public read after a content mutation. Call this from a
- * Server Action; `revalidateTag` is not available in the browser or in proxy.
- * `max` serves stale content while revalidation runs, which is the right
- * trade-off for editorially updated pages.
+ * Server Action only: `updateTag` expires the entry immediately, so the very
+ * next public request re-renders rather than serving one stale response
+ * (DECISIONS D91). Route Handlers must use `revalidateTag` instead.
  *
- * Deliberately unused until Stage 13's publish and unpublish actions exist;
- * the tags above are already attached to every read.
+ * `cacheLife` bounds the lifetime; the tags below are the on-demand path.
  */
 export function revalidateContent(): void {
   for (const tag of Object.values(contentTags)) {
-    revalidateTag(tag, "max");
+    updateTag(tag);
   }
 }
 

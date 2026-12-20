@@ -21,6 +21,9 @@ next-env.d.ts
 # local asset drop zone (raw files, not served, not committed)
 assets-inbox/
 
+# uploaded imagery (dev filesystem driver; production uses a blob store)
+public/uploads/
+
 # test / tooling output
 coverage/
 .vercel

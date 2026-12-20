@@ -1,12 +1,14 @@
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { HeroPoster } from "@/components/home/hero-poster";
+import { HeroVisual } from "@/components/home/hero-visual";
 import { site } from "@/lib/site";
 
 /**
  * The hero is server-rendered text. The poster beside it is a static SVG: the
- * 3D layer arrives in Stage 14 and must fade in over this, never replace it.
+ * 3D layer arrives from Stage 14 and fades in over this, never replaces it. The
+ * headline stays outside every client component so it remains the LCP element
+ * and never animates in (D37, D97).
  */
 export function Hero() {
   return (
@@ -28,7 +30,7 @@ export function Hero() {
           </div>
 
           <div className="mx-auto w-full max-w-[420px] lg:mx-0 lg:max-w-none">
-            <HeroPoster />
+            <HeroVisual />
           </div>
         </div>
       </Container>

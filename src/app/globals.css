@@ -126,3 +126,96 @@
     }
   }
 }
+
+/* ------------------------------------------------------------------
+   Stage 14 motion gates (D97).
+
+   `data-motion="on"` is set by the motion layer only after the capability
+   check passes and the motion system has loaded. Without JavaScript, on a
+   gated device, or when the system chunk fails, no rule below applies and
+   every element is simply in its final state. The reduced-motion block is
+   the CSS backstop if the visitor changes the setting mid-session.
+------------------------------------------------------------------ */
+[data-motion="on"] [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+[data-motion="on"] [data-rule] {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-motion="on"] [data-reveal],
+  [data-motion="on"] [data-rule] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* The 3D layer fades in over the poster, 900ms, ceremonial (DESIGN_DIRECTION 8). */
+@keyframes hero-canvas-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-canvas {
+  animation: hero-canvas-in 900ms var(--ease-brand) both;
+}
+
+/* Portfolio pointer pill, 120ms follow and fade. */
+.portfolio-cursor {
+  opacity: 0;
+  transition: opacity 120ms linear;
+  will-change: transform;
+}
+
+.portfolio-cursor[data-visible="true"] {
+  opacity: 1;
+}
+
+/* Lenis needs these to keep the native scrollbar truthful; without them the
+   `html` height is frozen while smoothing is active. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+@layer utilities {
+  /* DESIGN_DIRECTION: form step change is opacity plus an 8px rise, 280ms. */
+  @keyframes form-step-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .form-step-in {
+    animation: form-step-in 280ms var(--ease-brand) both;
+  }
+}

@@ -5,6 +5,14 @@ import { cn } from "@/lib/cn";
 const controlClass =
   "w-full rounded-xs border border-line bg-paper px-3 py-2.5 text-body text-ink placeholder:text-muted/70 transition-colors duration-150 ease-brand hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:bg-paper-2 disabled:text-muted";
 
+/**
+ * Exported so admin filter bars can build a plain server-rendered form without
+ * importing the field components (which call `useId` and therefore only work in
+ * a client component). One class string, one source of truth.
+ */
+export const fieldControlClass = controlClass;
+
+
 function describedBy(id: string, hint?: string, error?: string): string | undefined {
   const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean);
   return ids.length > 0 ? ids.join(" ") : undefined;

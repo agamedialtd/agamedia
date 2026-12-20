@@ -30,12 +30,17 @@ export function WordmarkLink({
 
 /**
  * Oversized cropped wordmark that closes the footer. Decorative only, so it is
- * hidden from assistive technology and never takes a click.
+ * hidden from assistive technology and never takes a click. `data-wordmark` is
+ * the 8 percent parallax target for the motion system; without it the wordmark
+ * simply sits still.
  */
 export function FooterWordmark() {
   return (
     <div aria-hidden className="w-full overflow-hidden">
-      <p className="translate-y-[0.16em] whitespace-nowrap text-center text-[18.8vw] leading-[0.75] font-semibold tracking-[-0.045em] text-ink select-none">
+      <p
+        data-wordmark=""
+        className="translate-y-[0.16em] whitespace-nowrap text-center text-[18.8vw] leading-[0.75] font-semibold tracking-[-0.045em] text-ink select-none"
+      >
         AGAMEDIA
       </p>
     </div>

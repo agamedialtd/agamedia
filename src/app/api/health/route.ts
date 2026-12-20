@@ -16,7 +16,7 @@ export async function GET() {
     app: "ok" as const,
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL ? "configured" : "default",
     database,
-    auth: process.env.AUTH_SECRET ? "configured" : "not-configured",
+    auth: process.env.BETTER_AUTH_SECRET ? "configured" : "not-configured",
   };
 
   // A configured-but-unreachable database is an outage; a missing one is the

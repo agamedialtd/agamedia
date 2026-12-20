@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 10 complete — `/about` (philosophy, technology, founder-led operation; founder copy pending), `/insights` index with a designed empty state, article template with an allowlisted renderer, and the three-article homepage gate. Preview content is applied: `npm run db:demo` publishes five sample projects, seven sample testimonials and three sample articles. Run `npm run db:demo:clear` before any real launch.
+**Status:** Stage 14 complete — visual experience: a WebGL2 hero lattice that fades in over the static poster on capable desktops and is absent everywhere else, GSAP section reveals, an 8 percent footer wordmark parallax, a travelling hero pulse, project-card hover metadata and a portfolio pointer pill. One capability gate (`src/lib/motion/capability.ts`, unit-tested) decides every layer; reduced motion, save-data, narrow viewports and low-memory devices get the static site. Measured on the 18 Dec 2026 build: hero 2.3KB gzipped, motion system 44.0KB, Lenis 6.1KB in its own desktop-only chunk (`npm run check:bundle`).
 
 ## Documentation
 
@@ -17,7 +17,7 @@ Business technology studio website, portfolio, native enquiry system and private
 
 ## Stack
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Neon Postgres · Drizzle ORM · GSAP with ScrollTrigger · Lenis · React Three Fiber (hero only) · Vercel.
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Neon Postgres · Drizzle ORM · GSAP with ScrollTrigger · Lenis · hand-written WebGL2 (hero only, D97) · Vercel.
 
 Exact versions are pinned in `docs/IMPLEMENTATION_PLAN.md` section 2.
 
@@ -35,6 +35,7 @@ npm run lint
 npm run typecheck
 npm run test
 npm run build
+npm run check:bundle          # Stage 14 gates: hero JS gzipped, motion chunks, first paint
 ```
 
 Database, against the `dev` branch in `DATABASE_URL`:
@@ -48,7 +49,36 @@ npm run db:demo       # PREVIEW ONLY: sample projects, testimonials, articles
 npm run db:demo:clear # undo the preview: five drafts, sample quotes and articles removed
 ```
 
+> If `db:check` or `next build` fails with `password authentication failed for user 'neondb_owner'`, the stored `DATABASE_URL` is stale — copy the current connection string from the Neon console into `.env.local`. Pages that read published content are prerendered, so a bad credential fails the build, not just the admin area.
+
 > `db:demo` writes fictional copy. Never deploy with it applied. It exists so the templates can be reviewed before real write-ups are supplied (DECISIONS D56).
+
+## Admin area
+
+`/admin` is private. Public sign-up is disabled (DECISIONS D71, D85); the first administrator is created by the provisioning script, which reads its credentials from the environment and never prints the password:
+
+```powershell
+$env:ADMIN_EMAIL="you@example.com"
+$env:ADMIN_NAME="Your name"
+$env:ADMIN_PASSWORD="a long passphrase (12+ characters)"
+npm run db:admin            # creates the account, or resets its password
+```
+
+Sign in at `/admin/login`. Sessions last eight hours. Re-running the script with the same email resets the password and keeps the account.
+
+`BETTER_AUTH_SECRET` must be set in `.env.local` (32 random bytes, `openssl rand -base64 32`); the admin area will not work without it. `BETTER_AUTH_URL` is the origin the auth endpoints are served from.
+
+## Content
+
+Projects, testimonials and articles are edited at `/admin/projects`, `/admin/testimonials` and `/admin/insights`. Saving never publishes: publishing is a separate control, and it is refused while the record cannot support the page it claims to be (no write-up, no excerpt, or a quote without recorded permission).
+
+Images are validated on the server — PNG, JPEG or WebP, up to 5MB, with the signature and the dimensions read from the bytes rather than trusted from the browser. Alt text is required. Uploads are written under `public/uploads/` by the development filesystem driver (DECISIONS D89); that directory is git-ignored, and a Vercel deployment needs a blob store before uploads will work there.
+
+```
+npm run db:media   # read-only: files on disk, asset rows, orphan files, missing files
+```
+
+`db:media` exits non-zero when a file has no row or a row has no file.
 
 `GET /api/health` reports `ok`, `error` or `not-configured` for the database, never a host or credential.
 

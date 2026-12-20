@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
 import { Section, SectionLabel } from "@/components/ui/section";
+import { PortfolioCursor } from "@/components/work/portfolio-cursor";
 import { WorkIndex } from "@/components/work/work-index";
 
 export const metadata: Metadata = {
@@ -39,6 +40,7 @@ export default function WorkPage({ searchParams }: PageProps<"/work">) {
           <WorkIndex searchParams={searchParams} />
         </Suspense>
       </Container>
+      <PortfolioCursor />
     </Section>
   );
 }

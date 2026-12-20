@@ -38,14 +38,15 @@ export function HeroPoster() {
         <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="3.5" fill="currentColor" fillOpacity="0.55" />
       ))}
 
-      {/* one accent path and its travelling pulse, static until Stage 14 */}
+      {/* one accent path and its travelling pulse; the pulse is driven by the
+          motion system (transform-only) and is static without JavaScript */}
       <path
         d="M120 160l160 160 160-160"
         className="text-signal"
         stroke="currentColor"
         strokeWidth="1.5"
       />
-      <circle cx="280" cy="320" r="5" className="text-signal" fill="currentColor" />
+      <circle data-hero-pulse cx="280" cy="320" r="5" className="text-signal" fill="currentColor" />
 
       {/* label gap on the lower rule */}
       <g stroke="currentColor" strokeOpacity="0.14">

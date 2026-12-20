@@ -184,11 +184,11 @@ Every component ships with default, hover, focus-visible, active, disabled, load
 
 ## 8. Motion specification
 
-One library only: GSAP with ScrollTrigger. Lenis provides scroll smoothing. No Framer Motion, no Motion One, no Vanta, no second 3D library.
+One library only: GSAP with ScrollTrigger, and Lenis for scroll smoothing. The hero's lattice is hand-written WebGL2 with no 3D library (D97). No Framer Motion, no Motion One, no Vanta, no Three.js, no second 3D or animation library.
 
 | Moment | Behaviour | Duration | Reduced motion |
 |---|---|---|---|
-| Hero entrance | masked line reveal, 60ms stagger, opacity plus 16px translate | 640ms | instant final state |
+| Hero entrance | the static poster renders first; the WebGL layer fades in over it once the gate allows | 900ms | poster only, no canvas |
 | Section reveal | opacity 0 to 1, y 24 to 0, batched per section | 480ms | instant |
 | Section label rule | width 0 to 100% | 480ms | instant |
 | Project card hover | metadata fades in, frame border strengthens | 200ms | instant, metadata always visible |
@@ -256,7 +256,7 @@ The hero always renders its static poster first; the 3D layer fades in over it a
 | Decision | Blocked by | Default if unresolved |
 |---|---|---|
 | Logo lockup and placement | logo file not supplied | typographic `AGA` wordmark in Instrument Sans 600, `MEDIA` in mono label |
-| Hero 3D subject | portfolio imagery not supplied | abstract structural lattice, replaced once real screens exist |
+| Hero 3D subject | portfolio imagery not supplied | abstract structural lattice (shipped as WebGL2, D97), replaced once real screens exist |
 | Footer wordmark | none | cropped `AGAMEDIA` in ink at 18.8vw, vertical crop only (D31) |
 | Accent panel per page | none | hero diagram tick marks and one CTA surface |
 | Photography tone | founder and project imagery not supplied | paper-toned frames, no stock photography |

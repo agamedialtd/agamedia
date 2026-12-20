@@ -258,6 +258,26 @@ export const enquiryStatusEvents = pgTable(
   (table) => [index("enquiry_status_event_enquiry_idx").on(table.enquiryId, table.createdAt)],
 );
 
+/**
+ * Admin notifications. D10: before transactional email exists, a new enquiry
+ * writes a row here and the Stage 12 dashboard badges unread ones. The link is
+ * the enquiry id; no personal data is copied into a channel that might later be
+ * forwarded or logged.
+ */
+export const adminNotifications = pgTable(
+  "admin_notification",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").default("enquiry").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    enquiryId: uuid("enquiry_id").references(() => enquiries.id, { onDelete: "cascade" }),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt,
+  },
+  (table) => [index("admin_notification_unread_idx").on(table.readAt, table.createdAt)],
+);
+
 export const articles = pgTable(
   "article",
   {
@@ -305,7 +325,90 @@ export type Enquiry = typeof enquiries.$inferSelect;
 export type EnquiryAnswer = typeof enquiryAnswers.$inferSelect;
 export type EnquiryNote = typeof enquiryNotes.$inferSelect;
 export type EnquiryStatusEvent = typeof enquiryStatusEvents.$inferSelect;
+export type AdminNotification = typeof adminNotifications.$inferSelect;
 export type Article = typeof articles.$inferSelect;
 export type MediaAsset = typeof mediaAssets.$inferSelect;
 export type AdminUser = typeof adminUsers.$inferSelect;
+
+/**
+ * Better Auth owns these four tables (D71, D79). They are separate from
+ * `admin_user` on purpose: Better Auth owns credentials and sessions, and
+ * `admin_user` remains the business record of who is allowed in. A session is
+ * only an admin session when its email matches an `admin_user` row, so creating
+ * an auth account never grants access on its own.
+ *
+ * The names carry an `auth_` prefix because the blueprint already uses the
+ * singular business names, and `user`/`session` are reserved words in Postgres.
+ */
+export const authUsers = pgTable(
+  "auth_user",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    emailVerified: boolean("email_verified").default(false).notNull(),
+    image: text("image"),
+    createdAt,
+    updatedAt,
+  },
+  (table) => [uniqueIndex("auth_user_email_key").on(table.email)],
+);
+
+export const authSessions = pgTable(
+  "auth_session",
+  {
+    id: text("id").primaryKey(),
+    token: text("token").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    createdAt,
+    updatedAt,
+  },
+  (table) => [
+    uniqueIndex("auth_session_token_key").on(table.token),
+    index("auth_session_user_idx").on(table.userId),
+  ],
+);
+
+export const authAccounts = pgTable(
+  "auth_account",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt,
+    updatedAt,
+  },
+  (table) => [index("auth_account_user_idx").on(table.userId)],
+);
+
+export const authVerifications = pgTable(
+  "auth_verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt,
+    updatedAt,
+  },
+  (table) => [index("auth_verification_identifier_idx").on(table.identifier)],
+);
+
+export type AuthUser = typeof authUsers.$inferSelect;
+export type AuthSession = typeof authSessions.$inferSelect;
 
