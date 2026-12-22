@@ -4,12 +4,14 @@ import { Container } from "@/components/ui/container";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { PortfolioCursor } from "@/components/work/portfolio-cursor";
 import { WorkIndex } from "@/components/work/work-index";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Our Work",
   description:
     "Completed projects with their own case study: the problem, the approach, what was built and any verified outcome.",
-};
+  path: "/work",
+});
 
 /** Deterministic loading state: no clock, no random, no layout jump. */
 function WorkFallback() {

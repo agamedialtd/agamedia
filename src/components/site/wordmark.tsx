@@ -20,9 +20,9 @@ export function WordmarkLink({
       aria-label="AGA Media — home"
       className={cn("inline-flex min-h-11 items-center text-ink", className)}
     >
-      <span className="inline-flex items-baseline gap-1.5">
-        <span className="text-h3">AGA</span>
-        <span className="font-mono text-label uppercase text-muted">Media</span>
+      <span>
+        <span className="text-h3">AGA</span>{" "}
+        <span className="ml-0.5 font-mono text-label uppercase text-muted">Media</span>
       </span>
     </Link>
   );

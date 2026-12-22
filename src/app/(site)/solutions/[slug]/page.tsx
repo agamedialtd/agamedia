@@ -7,11 +7,11 @@ import { Container } from "@/components/ui/container";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { Tag } from "@/components/ui/tag";
 import { Testimonial } from "@/components/testimonial/testimonial";
-import { absoluteUrl } from "@/lib/site";
 import { projectsForCategory } from "@/content/portfolio";
 import { getPublishedProjects, getPublishedTestimonials } from "@/content/repository";
 import { serviceCategories, serviceCategoryById } from "@/content/services";
 import { testimonialsForService } from "@/content/testimonials";
+import { pageMetadata } from "@/lib/metadata";
 
 /**
  * One template, four pages, blueprint section 5. Each page answers the nine
@@ -29,13 +29,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const category = serviceCategoryById(slug);
 
-  if (!category) return { title: "Solution not found", robots: { index: false } };
+  if (!category) return { title: "Solution not found", robots: { index: false, follow: false } };
 
-  return {
+  return pageMetadata({
     title: category.name,
     description: category.purpose,
-    alternates: { canonical: absoluteUrl(`/solutions/${category.id}`) },
-  };
+    path: `/solutions/${category.id}`,
+  });
 }
 
 export default async function SolutionPage({ params }: PageProps<"/solutions/[slug]">) {

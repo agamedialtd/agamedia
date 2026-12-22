@@ -5,12 +5,14 @@ import { Container } from "@/components/ui/container";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { aboutBlocks, founder, values } from "@/content/about";
 import { serviceCategories } from "@/content/services";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
     "AGA Media is a business technology studio: the problem first, the technology second. Founder-led and deliberately small.",
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

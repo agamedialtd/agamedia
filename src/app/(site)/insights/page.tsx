@@ -6,12 +6,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { getPublishedArticles } from "@/content/repository";
 import { formatPublishedDate } from "@/lib/dates";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Insights",
   description:
     "Practical writing on digital infrastructure, products, business systems and search visibility.",
-};
+  path: "/insights",
+});
 
 export default async function InsightsPage() {
   const articles = await getPublishedArticles();

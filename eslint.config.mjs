@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Browser tool output, including a downloaded axe-core bundle.
+    ".playwright-mcp/**",
   ]),
 ]);
 

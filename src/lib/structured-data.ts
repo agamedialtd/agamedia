@@ -1,0 +1,66 @@
+import { absoluteUrl, site } from "./site";
+
+/**
+ * JSON-LD for the public site (Stage 16). Only facts that already exist in
+ * `site.ts` or a published article are emitted: no address, telephone number,
+ * rating or price is invented to satisfy a schema field.
+ */
+
+export type ArticleSchemaInput = {
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  seoDescription: string | null;
+  publishedAt: Date;
+  coverImagePath: string | null;
+};
+
+export function organizationSchema(baseUrl: string = site.url) {
+  return {
+    "@type": "Organization",
+    "@id": `${absoluteUrl("/", baseUrl)}#organization`,
+    name: site.name,
+    legalName: site.legalName,
+    url: absoluteUrl("/", baseUrl),
+    description: site.description,
+    slogan: site.tagline,
+  };
+}
+
+export function websiteSchema(baseUrl: string = site.url) {
+  return {
+    "@type": "WebSite",
+    "@id": `${absoluteUrl("/", baseUrl)}#website`,
+    name: site.name,
+    url: absoluteUrl("/", baseUrl),
+    description: site.description,
+    inLanguage: "en-GB",
+    publisher: { "@id": `${absoluteUrl("/", baseUrl)}#organization` },
+  };
+}
+
+/** One script for the public layout: the studio and the site it owns. */
+export function siteSchema(baseUrl: string = site.url) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [organizationSchema(baseUrl), websiteSchema(baseUrl)],
+  };
+}
+
+export function articleSchema(article: ArticleSchemaInput, baseUrl: string = site.url) {
+  const url = absoluteUrl(`/insights/${article.slug}`, baseUrl);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.seoDescription ?? article.excerpt ?? undefined,
+    datePublished: article.publishedAt.toISOString(),
+    inLanguage: "en-GB",
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    image: article.coverImagePath ? absoluteUrl(article.coverImagePath, baseUrl) : undefined,
+    author: { "@id": `${absoluteUrl("/", baseUrl)}#organization` },
+    publisher: { "@id": `${absoluteUrl("/", baseUrl)}#organization` },
+  };
+}

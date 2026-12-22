@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 14 complete — visual experience: a WebGL2 hero lattice that fades in over the static poster on capable desktops and is absent everywhere else, GSAP section reveals, an 8 percent footer wordmark parallax, a travelling hero pulse, project-card hover metadata and a portfolio pointer pill. One capability gate (`src/lib/motion/capability.ts`, unit-tested) decides every layer; reduced motion, save-data, narrow viewports and low-memory devices get the static site. Measured on the 18 Dec 2026 build: hero 2.3KB gzipped, motion system 44.0KB, Lenis 6.1KB in its own desktop-only chunk (`npm run check:bundle`).
+**Status:** Stage 16 complete — SEO, security and quality. Every public route carries a title, description, canonical, Open Graph object and generated share card (`/og`), plus Organization/WebSite JSON-LD and Article JSON-LD where an article exists; `sitemap.xml` and `robots.txt` ship; the CSP, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy and HSTS headers are verified on real responses with `npm run check:site`; axe-core reports zero violations across the public routes at 1440 and 360. Stage 17 (deploy and handover) is next. Stage 14 motion numbers still hold: hero 2.3KB gzipped, motion system 44.0KB and Lenis 6.1KB in its own desktop-only chunk (`npm run check:bundle`).
 
 ## Documentation
 
@@ -36,6 +36,7 @@ npm run typecheck
 npm run test
 npm run build
 npm run check:bundle          # Stage 14 gates: hero JS gzipped, motion chunks, first paint
+npm run check:site            # Stage 16: real responses - headers, metadata, robots, sitemap, links
 ```
 
 Database, against the `dev` branch in `DATABASE_URL`:

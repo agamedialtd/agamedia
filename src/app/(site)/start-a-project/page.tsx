@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { DiscoveryForm } from "@/components/enquiry/discovery-form";
 import { Container } from "@/components/ui/container";
 import { Section, SectionLabel } from "@/components/ui/section";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Start a project",
   description:
     "The discovery conversation: contact, the business, the situation, the need and the outcome.",
-};
+  path: "/start-a-project",
+});
 
 export default function StartAProjectPage() {
   return (

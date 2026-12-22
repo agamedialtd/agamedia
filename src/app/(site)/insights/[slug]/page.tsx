@@ -8,8 +8,10 @@ import { Section, SectionLabel } from "@/components/ui/section";
 import { Tag } from "@/components/ui/tag";
 import { parseArticleContent } from "@/content/article-content";
 import { getPublishedArticleBySlug } from "@/content/repository";
-import { absoluteUrl } from "@/lib/site";
+import { pageMetadata } from "@/lib/metadata";
 import { formatPublishedDate } from "@/lib/dates";
+import { articleSchema } from "@/lib/structured-data";
+import { StructuredData } from "@/components/seo/structured-data";
 
 /**
  * Article gate. A draft, archived, scheduled or missing slug answers 404 before
@@ -24,13 +26,16 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = await getPublishedArticleBySlug(slug);
 
-  if (!article) return { title: "Article not found", robots: { index: false } };
+  if (!article) return { title: "Article not found", robots: { index: false, follow: false } };
 
-  return {
+  return pageMetadata({
     title: article.seoTitle ?? article.title,
-    description: article.seoDescription ?? article.excerpt ?? undefined,
-    alternates: { canonical: absoluteUrl(`/insights/${article.slug}`) },
-  };
+    description:
+      article.seoDescription ??
+      article.excerpt ??
+      `${article.title}: an AGA Media insight on digital infrastructure.`,
+    path: `/insights/${article.slug}`,
+  });
 }
 
 export default async function ArticlePage({ params }: PageProps<"/insights/[slug]">) {
@@ -45,6 +50,8 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
 
   return (
     <>
+      <StructuredData data={articleSchema(article)} />
+
       <Section tone="paper" size="hero">
         <Container>
           <SectionLabel index="05">Insights</SectionLabel>

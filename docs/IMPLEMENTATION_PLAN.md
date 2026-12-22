@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0–13 complete · Stage 14 complete: the hero's 3D lattice is hand-written WebGL2 (D97), the reveal system is GSAP + ScrollTrigger with Lenis smoothed only on desktop pointer devices (D100), and every layer sits behind one tested capability gate. Measured on the 18 Dec 2026 build: hero layer 2.3KB gzipped against a 120KB budget, motion system 44.0KB, Lenis 6.1KB in its own chunk, and none of them in the homepage's first paint. Stage 15 complete: the business assessment is a client-only weighted map over the four published categories, with every answer combination unit-tested and results shown before any contact request (D19 satisfied). Stage 16 next. Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
+**Status:** approved 16 Dec 2026 · Stage 0–13 complete · Stage 14 complete: the hero's 3D lattice is hand-written WebGL2 (D97), the reveal system is GSAP + ScrollTrigger with Lenis smoothed only on desktop pointer devices (D100), and every layer sits behind one tested capability gate. Measured on the 18 Dec 2026 build: hero layer 2.3KB gzipped against a 120KB budget, motion system 44.0KB, Lenis 6.1KB in its own chunk, and none of them in the homepage's first paint. Stage 15 complete: the business assessment is a client-only weighted map over the four published categories, with every answer combination unit-tested and results shown before any contact request (D19 satisfied). Stage 16 complete: every public route carries a title, description, canonical, Open Graph object and generated share card, JSON-LD describes the studio and its articles, sitemap.xml and robots.txt ship, the security header set is verified on real responses, and axe reports zero violations. Stage 17 next. Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -345,12 +345,16 @@ Verified 22 Dec 2026 on the production build: `lint`, `typecheck` and `build` cl
 Scope: titles, descriptions, canonical, Open Graph, JSON-LD, sitemap, robots · security headers (CSP with `frame-ancestors none`, nosniff, Referrer-Policy, Permissions-Policy, no powered-by) · analytics choice · accessibility audit · broken-link crawl · 360 / 768 / 1440 pass.
 
 Acceptance
-- [ ] No route missing a title or description.
-- [ ] Headers verified on a real response, not just in config.
-- [ ] Zero critical axe findings; no horizontal overflow anywhere.
-- [ ] Every primary route reachable within two taps from the homepage on mobile.
+- [x] No route missing a title or description.
+- [x] Headers verified on a real response, not just in config.
+- [x] Zero critical axe findings; no horizontal overflow anywhere.
+- [x] Every primary route reachable within two taps from the homepage on mobile.
 
 Verification: curl for headers, axe run per route, link crawl, Lighthouse snapshot recorded with a date.
+
+Shipped: `src/lib/metadata.ts` gives every public page one canonical, Open Graph and Twitter shape, with a generated share card at `/og`; `src/lib/structured-data.ts` adds Organization and WebSite to the public layout and Article JSON-LD to every article; `src/app/sitemap.ts` is read per request, always contains the static routes and adds published case studies and articles; `src/app/robots.ts` ships the crawl rules; `next.config.ts` sends the header set with `poweredByHeader: false`; `npm run check:site` (`scripts/site-audit.mts`) audits a running server. Vercel Web Analytics (D9) renders only on Vercel.
+
+Verified 22 Dec 2026 on the production build (`npm run build` then `npm run start`): lint, typecheck and build clean; 283 tests pass in 31 files. `npm run check:site` passes across 11 public routes: 19 sitemap URLs all answer 200, 19 server-rendered internal links resolve, the admin gate redirects to sign-in, the style guide is a 404 in production, an unknown path is a 404, and every response carries the CSP, nosniff, X-Frame-Options, Referrer-Policy and Permissions-Policy with no `X-Powered-By` (confirmed with `curl -I`, which also shows HSTS). axe-core 4.14.1, run in the browser, reports zero violations on all 11 public routes, the admin sign-in page, a case study and an article at 1440, and on the homepage, the assessment and the enquiry form at 360. At 360, 768 and 1440 there is no horizontal overflow and no console error across eight routes; focus rings are visible on the skip link and the wordmark; reduced motion leaves no canvas, no motion attribute and a static page. Two accessibility defects were found and fixed: the wordmark aria-label did not contain its visible text (the lockup now carries a real space), and project card headings went from H1 to H3 on the work index (cards are H2 now, valid under the section headings that also contain them). Not verified: Lighthouse is not installed here, and HSTS is configured but cannot be observed over a local HTTP origin, which is Stage 17 work. One build attempt failed on a transient Neon fetch error and the immediate retry passed, which is the documented build-time dependency on the database.
 
 ---
 

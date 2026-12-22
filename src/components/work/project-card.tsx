@@ -71,7 +71,7 @@ export function ProjectCard({
         </div>
         <div className="mt-6 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="text-h3">{project.name}</h3>
+            <h2 className="text-h3">{project.name}</h2>
             {project.summary ? (
               <p className="mt-2 max-w-xl text-body text-muted">{project.summary}</p>
             ) : null}
@@ -93,7 +93,7 @@ export function ProjectCard({
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="font-mono text-label text-muted">{ordinal}</p>
-            <h3 className="mt-2 text-h3">{project.name}</h3>
+            <h2 className="mt-2 text-h3">{project.name}</h2>
             {project.summary ? (
               <p className="mt-2 max-w-xl text-body text-muted">{project.summary}</p>
             ) : null}
@@ -117,7 +117,7 @@ export function ProjectCard({
       className="group flex min-h-14 w-full items-center justify-between gap-4 border-b border-line py-4 transition-colors duration-150 ease-brand hover:border-ink motion-reduce:transition-none"
     >
       <span className="font-mono text-label text-muted">{ordinal}</span>
-      <h3 className="min-w-0 text-body font-medium">{project.name}</h3>
+      <h2 className="min-w-0 text-body font-medium">{project.name}</h2>
       <Facts project={project} className="hidden sm:flex" />
       <span
         aria-hidden

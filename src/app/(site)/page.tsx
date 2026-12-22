@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { Approach } from "@/components/home/approach";
 import { Challenges } from "@/components/home/challenges";
 import { CredibilityStrip } from "@/components/home/credibility-strip";
@@ -11,9 +12,10 @@ import { HomeInsights } from "@/components/home/insights";
 import { HomeTestimonials } from "@/components/home/testimonials";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   description: site.description,
-};
+  path: "/",
+});
 
 /**
  * The homepage story, motion-free. Testimonials ship from Stage 8 and hide

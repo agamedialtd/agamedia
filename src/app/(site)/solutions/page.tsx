@@ -4,12 +4,14 @@ import { ArrowLink } from "@/components/ui/arrow-link";
 import { Container } from "@/components/ui/container";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { serviceCategories } from "@/content/services";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Solutions",
   description:
     "Four categories of work: market entry, digital products, business systems and market visibility. Each answers the same questions about the problem, the audience, the process and the price approach.",
-};
+  path: "/solutions",
+});
 
 export default function SolutionsPage() {
   return (

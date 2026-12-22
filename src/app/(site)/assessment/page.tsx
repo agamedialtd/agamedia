@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { Assessment } from "@/components/assessment/assessment";
 import { Container } from "@/components/ui/container";
 import { Section, SectionLabel } from "@/components/ui/section";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Business assessment",
   description:
     "A short, preliminary assessment: choose the problem holding the business back, answer a few follow-ups and see which of the four categories of work fits closest. No contact details required.",
-};
+  path: "/assessment",
+});
 
 export default function AssessmentPage() {
   return (

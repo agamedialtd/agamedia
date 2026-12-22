@@ -7,7 +7,7 @@ import { Container } from "@/components/ui/container";
 import { Section, SectionLabel } from "@/components/ui/section";
 import { Tag } from "@/components/ui/tag";
 import { Testimonial } from "@/components/testimonial/testimonial";
-import { absoluteUrl } from "@/lib/site";
+import { pageMetadata } from "@/lib/metadata";
 import {
   caseStudySections,
   nextProject,
@@ -42,13 +42,13 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
 
-  if (!project) return { title: "Case study not found", robots: { index: false } };
+  if (!project) return { title: "Case study not found", robots: { index: false, follow: false } };
 
-  return {
+  return pageMetadata({
     title: project.name,
     description: project.summary ?? `${project.name}: a completed AGA Media project.`,
-    alternates: { canonical: absoluteUrl(`/work/${project.slug}`) },
-  };
+    path: `/work/${project.slug}`,
+  });
 }
 
 export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
