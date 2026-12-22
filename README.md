@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 16 complete — SEO, security and quality. Every public route carries a title, description, canonical, Open Graph object and generated share card (`/og`), plus Organization/WebSite JSON-LD and Article JSON-LD where an article exists; `sitemap.xml` and `robots.txt` ship; the CSP, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy and HSTS headers are verified on real responses with `npm run check:site`; axe-core reports zero violations across the public routes at 1440 and 360. Stage 17 (deploy and handover) is next. Stage 14 motion numbers still hold: hero 2.3KB gzipped, motion system 44.0KB and Lenis 6.1KB in its own desktop-only chunk (`npm run check:bundle`).
+**Status:** Stage 16 complete — SEO, security and quality. Every public route carries a title, description, canonical, Open Graph object and generated share card (`/og`), plus Organization/WebSite JSON-LD and Article JSON-LD where an article exists; `sitemap.xml` and `robots.txt` ship; the CSP, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy and HSTS headers are verified on real responses with `npm run check:site`; axe-core reports zero violations across the public routes at 1440 and 360. Stage 17 is in progress: the runbook, the handover document, the production preflight and an end-to-end enquiry check exist; the deployment itself waits on a Vercel project, a production Neon branch and the domain (D16). Stage 14 motion numbers still hold: hero 2.3KB gzipped, motion system 44.0KB and Lenis 6.1KB in its own desktop-only chunk (`npm run check:bundle`).
 
 ## Documentation
 
@@ -82,6 +82,17 @@ npm run db:media   # read-only: files on disk, asset rows, orphan files, missing
 `db:media` exits non-zero when a file has no row or a row has no file.
 
 `GET /api/health` reports `ok`, `error` or `not-configured` for the database, never a host or credential.
+
+## Deployment
+
+Deployment is written down rather than remembered. `docs/RUNBOOK.md` covers the Vercel project, the production Neon branch, environment variables, domain and HTTPS, migrations, administrator provisioning, backups, the restore rehearsal, secret rotation and rollback. `docs/HANDOVER.md` is the map of what exists and what is still open.
+
+```
+npm run check:prod -- .env.production.local        # production environment preflight
+npm run check:site -- https://<domain> --enquiry   # deployed walkthrough, one enquiry
+```
+
+The deployment itself is pending a Vercel project, a production Neon branch and the domain (DECISIONS D16).
 
 ## Security rules
 

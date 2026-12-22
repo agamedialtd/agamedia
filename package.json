@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "check:bundle": "tsx scripts/bundle-budget.ts",
     "check:site": "tsx scripts/site-audit.mts",
+    "check:prod": "tsx scripts/prod-check.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:seed": "tsx scripts/db-seed.ts",

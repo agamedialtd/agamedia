@@ -9,14 +9,19 @@
  *   3. robots.txt and sitemap.xml, and that every sitemap URL answers 200;
  *   4. a broken-link crawl of every internal link the public HTML contains;
  *   5. the private routes: the admin gate redirects, the style guide is not
- *      indexable, and an unknown path is a real 404.
+ *      indexable, and an unknown path is a real 404;
+ *   6. with `--enquiry`, one real submission through `/api/enquiry`, so a
+ *      production walkthrough proves the form writes to the database.
  *
  * This is a smoke audit, not a crawler: it reads the server-rendered HTML, so
  * links that only exist after hydration are out of scope. Exit code 1 on any
- * failure. Usage: `npm run check:site [baseUrl]`.
+ * failure. Usage: `npm run check:site [baseUrl] [--enquiry]`.
  */
 
-const base = (process.argv[2] ?? process.env.SITE_AUDIT_URL ?? "http://localhost:3000").replace(
+const args = process.argv.slice(2);
+const enquiryRequested = args.includes("--enquiry");
+const baseArg = args.find((value) => !value.startsWith("--"));
+const base = (baseArg ?? process.env.SITE_AUDIT_URL ?? "http://localhost:3000").replace(
   /\/+$/,
   "",
 );
@@ -230,6 +235,46 @@ for (const link of linkTargets) {
   if (response.status >= 400) fail(`broken internal link ${link} (${response.status})`);
 }
 notes.push(`link crawl: ${linkTargets.size} internal links checked`);
+
+if (enquiryRequested) {
+  /* The reserved @example.test address is what `npm run db:enquiry:clear`
+     deletes, so this check leaves no real enquiry behind. The startedAt value
+     is older than the three-second time trap on purpose. */
+  const startedAt = Date.now() - 10_000;
+  const response = await fetch(`${base}/api/enquiry`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      payload: {
+        name: "Stage 17 walkthrough",
+        email: "stage17@example.test",
+        businessName: "Walkthrough Ltd",
+        challenge: "Checking that the deployed enquiry path writes to the database.",
+        needs: ["website"],
+        websitePurpose: "A production smoke test.",
+        goal: "Confirm the enquiry reaches the dashboard.",
+        timeline: "Within 1–3 months",
+        engagement: "One-time project",
+      },
+      honeypot: "",
+      startedAt,
+    }),
+    signal: AbortSignal.timeout(20_000),
+  });
+
+  const body = (await response.json().catch(() => null)) as {
+    reference?: string;
+    error?: string;
+  } | null;
+
+  if (response.status !== 200 || !body?.reference) {
+    fail(
+      `enquiry POST answered ${response.status}${body?.error ? ` (${body.error})` : ""}, expected 200 and a reference`,
+    );
+  } else {
+    notes.push(`enquiry written: ${body.reference} (remove with npm run db:enquiry:clear)`);
+  }
+}
 
 const adminResponse = await get("/admin", "manual");
 if (adminResponse.status < 300 || adminResponse.status >= 400) {
