@@ -10,6 +10,7 @@ import {
 } from "react";
 import { submitEnquiryAction } from "@/app/(site)/start-a-project/actions";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { needsForFocus } from "@/content/assessment";
 import { cn } from "@/lib/cn";
 import {
   branchFields,
@@ -42,6 +43,9 @@ const stepIntros = [
 ];
 
 const branchFieldKeys: string[] = Object.values(branchFields).flat();
+
+/** The step that lists areas of need; the assessment hand-off fills it. */
+const needStepIndex = enquirySteps.findIndex((entry) => entry.id === "need");
 
 const initialState: EnquiryFormState = { status: "idle" };
 
@@ -134,6 +138,20 @@ export function DiscoveryForm() {
       return;
     }
     setErrors({});
+
+    /* The assessment's optional hand-off arrives as `?focus=<category>`. It is
+       read when the visitor first reaches “What you need”, never on mount, and
+       it only fills empty selections, so their own answers always win. */
+    if (step + 1 === needStepIndex && draft.needs.length === 0) {
+      const focus = new URLSearchParams(window.location.search).get("focus");
+      const focusNeeds = needsForFocus(focus);
+      if (focusNeeds.length > 0) {
+        setDraft((current) =>
+          current.needs.length > 0 ? current : { ...current, needs: focusNeeds },
+        );
+      }
+    }
+
     setStep((current) => Math.min(current + 1, reviewStepIndex));
   }
 

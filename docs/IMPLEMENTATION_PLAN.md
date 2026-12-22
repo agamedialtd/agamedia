@@ -1,6 +1,6 @@
 # AGA Media — Implementation Plan
 
-**Status:** approved 16 Dec 2026 · Stage 0–13 complete · Stage 14 complete: the hero's 3D lattice is hand-written WebGL2 (D97), the reveal system is GSAP + ScrollTrigger with Lenis smoothed only on desktop pointer devices (D100), and every layer sits behind one tested capability gate. Measured on the 18 Dec 2026 build: hero layer 2.3KB gzipped against a 120KB budget, motion system 44.0KB, Lenis 6.1KB in its own chunk, and none of them in the homepage's first paint. Stage 15 next; it is optional and droppable (D19). Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
+**Status:** approved 16 Dec 2026 · Stage 0–13 complete · Stage 14 complete: the hero's 3D lattice is hand-written WebGL2 (D97), the reveal system is GSAP + ScrollTrigger with Lenis smoothed only on desktop pointer devices (D100), and every layer sits behind one tested capability gate. Measured on the 18 Dec 2026 build: hero layer 2.3KB gzipped against a 120KB budget, motion system 44.0KB, Lenis 6.1KB in its own chunk, and none of them in the homepage's first paint. Stage 15 complete: the business assessment is a client-only weighted map over the four published categories, with every answer combination unit-tested and results shown before any contact request (D19 satisfied). Stage 16 next. Preview content is inserted only by `npm run db:demo` and must be cleared with `npm run db:demo:clear` before launch
 **Companion docs:** `PRODUCT_BLUEPRINT.md` (product spec) · `DESIGN_DIRECTION.md` (visual system) · `DECISIONS.md` (decision register) · `ASSETS.md` (content drop-off)
 
 ---
@@ -328,11 +328,15 @@ Verified 18 Dec 2026 on the production build: 243 tests pass; `check:bundle` rep
 Scope: problem selection · two or three follow-ups · deterministic recommendation map to the four categories · results without contact capture · optional hand-off into the enquiry form.
 
 Acceptance
-- [ ] Recommendations derive from answers and are unit-tested.
-- [ ] No audit or diagnostic claims; language stays preliminary.
-- [ ] Results visible before any contact request.
+- [x] Recommendations derive from answers and are unit-tested.
+- [x] No audit or diagnostic claims; language stays preliminary.
+- [x] Results visible before any contact request.
 
 Verification: table-driven tests over every answer combination; Playwright run.
+
+Shipped: `/assessment` renders `Assessment`, a client-only flow (problem → three follow-ups → result) with no Server Action, no storage and no contact capture. The questions and their weights live in `src/content/assessment.ts`, the deterministic scorer and its reasons in `src/lib/assessment.ts`, and ties resolve to the order the categories are published. The optional hand-off links to `/start-a-project?focus=<category>`; the discovery form reads that value only when the visitor reaches the need step and only fills empty selections, so it can never overwrite answers already given. Entry points sit on the homepage challenge section and the solutions index.
+
+Verified 22 Dec 2026 on the production build: `lint`, `typecheck` and `build` clean; 268 tests pass in 29 files, 25 of them new, including an exhaustive walk of every answer combination of every problem (determinism, score ordering, all four categories reachable, and reasons that quote only a selected answer). Playwright at 1440 and 360 with `reducedMotion: reduce`: clean console after a fresh load, no horizontal overflow (a 345px document in a 360px window), focus moves to each new question and to the result, the `?focus=market-entry` hand-off checks Brand identity and Website, and the same form without a query starts with nothing selected. Not verified: Lighthouse (Stage 16) and real-device rendering; the automation window is the only browser used.
 
 ---
 

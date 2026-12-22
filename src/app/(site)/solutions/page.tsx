@@ -57,7 +57,13 @@ export default function SolutionsPage() {
             ))}
           </ul>
 
-          <div className="mt-10">
+          <div className="mt-10 flex flex-col gap-6 border-t border-line pt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-md text-small text-muted">
+                Not sure which category fits? Four questions point to the closest one.
+              </p>
+              <ArrowLink href="/assessment">Take the business assessment</ArrowLink>
+            </div>
             <ArrowLink href="/start-a-project">Start a project</ArrowLink>
           </div>
         </Container>

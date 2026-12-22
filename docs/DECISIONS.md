@@ -24,7 +24,7 @@ One row per decision that changes the build. A decision changes here first, with
 | D16 | Domain name | pending | deployment | 17 |
 | D17 | Founder photograph and testimonial author photographs | pending | weaker trust signals | 10 |
 | D18 | Logo lockup | pending | temporary typographic wordmark | 3 |
-| D19 | Business problem assessment ships only if Stage 15 is reached after everything else passes | default | none, it is droppable | 15 |
+| D19 | Business problem assessment ships only if Stage 15 is reached after everything else passes | approved (shipped in Stage 15) | none, it is droppable | 15 |
 
 ## Resolved contradictions from the blueprint
 

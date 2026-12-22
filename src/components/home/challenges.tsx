@@ -44,6 +44,10 @@ export function Challenges() {
             </article>
           ))}
         </div>
+
+        <div className="mt-10 border-t border-line pt-6">
+          <ArrowLink href="/assessment">Not sure which one it is? Take the assessment</ArrowLink>
+        </div>
       </Container>
     </Section>
   );
