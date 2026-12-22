@@ -20,7 +20,7 @@
 
 const args = process.argv.slice(2);
 const enquiryRequested = args.includes("--enquiry");
-const baseArg = args.find((value) => !value.startsWith("--"));
+const baseArg = args.find((value) => /^https?:\/\//.test(value));
 const base = (baseArg ?? process.env.SITE_AUDIT_URL ?? "http://localhost:3000").replace(
   /\/+$/,
   "",
@@ -224,7 +224,20 @@ if (sitemapResponse.status !== 200) {
   }
 
   for (const location of locations) {
-    const response = await get(location.replace(base, ""));
+    let path: string;
+    try {
+      const url = new URL(location);
+      if (url.origin !== new URL(base).origin) {
+        fail(`sitemap URL ${location} is not on ${base}; check NEXT_PUBLIC_SITE_URL`);
+        continue;
+      }
+      path = `${url.pathname}${url.search}`;
+    } catch {
+      fail(`sitemap URL ${location} is not a valid absolute URL`);
+      continue;
+    }
+
+    const response = await get(path);
     if (response.status !== 200) fail(`sitemap URL ${location} answered ${response.status}`);
   }
   notes.push(`sitemap: ${locations.length} URLs, all 200`);
