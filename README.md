@@ -51,7 +51,7 @@ npm run db:demo:clear # undo the preview: five drafts, sample quotes and article
 
 > If `db:check` or `next build` fails with `password authentication failed for user 'neondb_owner'`, the stored `DATABASE_URL` is stale — copy the current connection string from the Neon console into `.env.local`. Pages that read published content are prerendered, so a bad credential fails the build, not just the admin area.
 
-> `db:demo` writes fictional copy. Never deploy with it applied. It exists so the templates can be reviewed before real write-ups are supplied (DECISIONS D56).
+> `db:demo` writes fictional copy. Never deploy with it applied. It exists so the templates can be reviewed before real write-ups are supplied (DECISIONS D56). It does not revalidate a site that is already built: the public collections are cached at build time, so run `npm run build` again, or publish through `/admin` (D91), before the preview appears.
 
 ## Admin area
 
