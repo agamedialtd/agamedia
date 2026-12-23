@@ -88,7 +88,7 @@ npm run db:media   # read-only: files on disk, asset rows, orphan files, missing
 Deployment is written down rather than remembered. `docs/RUNBOOK.md` covers the Vercel project, the production Neon branch, environment variables, domain and HTTPS, migrations, administrator provisioning, backups, the restore rehearsal, secret rotation and rollback. `docs/HANDOVER.md` is the map of what exists and what is still open.
 
 ```
-npm run check:prod -- .env.production.local        # production environment preflight
+npm run check:prod                                 # with the four values exported in this shell
 npm run check:site -- https://<domain> --enquiry   # deployed walkthrough, one enquiry
 ```
 

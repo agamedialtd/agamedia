@@ -39,11 +39,13 @@ Set these in Vercel (Production and Preview separately) and in `.env.local` for 
 Preflight before a deploy, against the values the deploy will use:
 
 ```powershell
-vercel env pull .env.production.local
-npm run check:prod -- .env.production.local
+# export the four values in this shell first (never echo them)
+npm run check:prod
 ```
 
 It fails on missing keys, non-HTTPS or local origins, a short or placeholder secret, and a non-postgres or local database URL. It warns when `ADMIN_*` are still set, when the origins disagree, when it is not running on Vercel, and that media uploads are not durable.
+
+Do not leave a `vercel env pull` file in place during a build: variables stored as Secret are written as `[SENSITIVE]` placeholders, and Next loads `.env.production.local` during a production build, which breaks auth on an invalid URL. Pull only to inspect names, then delete the file.
 
 ---
 
@@ -126,7 +128,7 @@ npm run lint
 npm run typecheck
 npm run test
 npm run build
-npm run check:prod -- .env.production.local
+npm run check:prod
 ```
 
 Deploy. Then, against the deployed origin:
