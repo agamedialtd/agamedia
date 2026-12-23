@@ -213,3 +213,11 @@ These are not preferences; they are how this version behaves. Recorded so later 
 |---|---|---|
 | D108 | `npm run check:prod` (`scripts/prod-check.ts`, rules in the tested `src/lib/prod-env.ts`) is the production environment gate. It names the key that is wrong and never prints a value; blocking issues exit non-zero, warnings are launch decisions. | A missing `NEXT_PUBLIC_SITE_URL` or a localhost auth URL is invisible until canonicals point at the wrong origin, and a build can pass with a secret that will not survive a real deploy. The rules are pure and table-tested, so the gate cannot drift from the prose. |
 | D109 | Stage 17 ships without a blob store: uploads stay on the filesystem driver and are recorded as a known gap. Vercel Blob is not implemented behind the two-function interface (D8, D89). | Public pages and enquiries do not depend on uploads. A blob driver that cannot be exercised without a Vercel account would be unverified code, which is worse than a documented, visible gap; the interface is ready for it. |
+
+## Implementation rules learned in Stage 18
+
+| ID | Rule | Why |
+|---|---|---|
+| D110 | The public design direction is D: the Osmo/Mobbin composition (floating pill nav, giant centred display, radial deck, soft frame, cropped wordmark) with AGA Media copy and blue. This supersedes the refusals in DESIGN_DIRECTION section 3 for the public site; `docs/DESIGN_DIRECTION_V2.md` is the governing document. | The owner judged the Stage 2 direction too quiet to sell the work. The references are now a deliberate composition target, not just a craft benchmark. The cost is originality: D will read as part of the same family as Osmo and Mobbin. |
+| D111 | Content is visible by default on every page. Scroll reveals are an enhancement, never a gate: a section must never render at opacity 0 until JavaScript or scrolling releases it. | The live audit found eight homepage sections at opacity 0 and a full-page capture showing a blank page between hero and footer. A screenshot, a crawler or a fast scroll must see the content. |
+

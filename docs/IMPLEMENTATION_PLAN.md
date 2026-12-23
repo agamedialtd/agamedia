@@ -377,6 +377,24 @@ Prepared: `docs/RUNBOOK.md` (deploy, migrations, administrator provisioning, rel
 Not performed: the deployment itself, a real HTTPS response, an admin login on production, the WAF rules, and the restore rehearsal. The procedure for each is written down; each is unverified until the accounts exist.
 ---
 
+### Stage 18 — Direction D restyle (public site)
+
+**Objective:** replace the Stage 2 visual layer with direction D (Osmo/Mobbin composition, AGA copy and blue), keeping the backend, content rules and tests untouched. Governing document: `DESIGN_DIRECTION_V2.md`; decisions D110 and D111.
+
+Scope: token layer · shell (pill nav, footer wordmark) · every public page · reveal made additive, never a gate · admin left as-is until after launch.
+
+Acceptance
+- [x] 18A — direction recorded, D tokens added, pill-nav shell and homepage rebuilt, section content visible without scrolling.
+- [ ] 18B — work index and case-study template.
+- [ ] 18C — solutions index and four category pages, about, insights index and article.
+- [ ] 18D — start-a-project and assessment.
+- [ ] 18E — axe, overflow, reduced motion, `check:site`, build and deploy.
+
+Verified 23 Dec 2026 (18A): homepage at 360 and 1440 — no horizontal overflow, no section below 0.9 opacity, axe 0 violations; lint, typecheck and build clean. The homepage now shows the pill nav, the radial deck of the five completed projects, the four solution cards, the completed-project rows, the quote (when a testimonial is published), the approach rows, the studio statement, the insights (once three articles exist) and the CTA. Not yet converted: work, case study, solutions, about, insights, start, assessment — they keep their Stage 4 layouts under the new shell until 18B–18D.
+
+---
+
+
 ## 5. Content order dependency
 
 Several stages ship structure before content exists. The rule is: build the component, hide the section, publish when verified.

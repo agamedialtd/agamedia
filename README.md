@@ -10,7 +10,8 @@ Business technology studio website, portfolio, native enquiry system and private
 |---|---|
 | `docs/PRODUCT_BLUEPRINT.md` | approved product specification |
 | `docs/IMPLEMENTATION_PLAN.md` | stage-by-stage plan, acceptance criteria, verification |
-| `docs/DESIGN_DIRECTION.md` | visual direction, tokens, components, motion, accessibility |
+| `docs/DESIGN_DIRECTION.md` | Stage 0 visual audit and the original direction (superseded for the public site) |
+| `docs/DESIGN_DIRECTION_V2.md` | direction D, the governing visual system for the public site |
 | `docs/DECISIONS.md` | decision register, including resolved blueprint contradictions |
 | `docs/ASSETS.md` | where to drop assets and what is still missing |
 | `docs/design-references/` | supplied screenshots |

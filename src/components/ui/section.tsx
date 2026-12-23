@@ -29,7 +29,6 @@ export function Section({
   return (
     <section
       id={id}
-      data-reveal=""
       className={cn("w-full", tones[tone], paddings[size], className)}
     >
       {children}

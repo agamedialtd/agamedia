@@ -19,6 +19,14 @@
   --color-danger: #c4231b;
   --color-success: #1e6b3a;
 
+  /* Direction D (Stage 18) — see docs/DESIGN_DIRECTION_V2.md */
+  --color-d-paper: #f3f2ef;
+  --color-d-surface: #ffffff;
+  --color-d-sand: #e9e7e2;
+  --color-d-ink: #101114;
+  --color-d-muted: #5d5f66;
+  --color-d-line: rgba(16, 17, 20, 0.12);
+
   /* Type families */
   --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
@@ -28,6 +36,11 @@
   --text-display--line-height: 0.94;
   --text-display--letter-spacing: -0.035em;
   --text-display--font-weight: 500;
+
+  --text-d-display: clamp(2.75rem, 7.2vw, 6.4rem);
+  --text-d-display--line-height: 0.95;
+  --text-d-display--letter-spacing: -0.04em;
+  --text-d-display--font-weight: 500;
 
   --text-h1: clamp(2.25rem, 4.6vw, 3.6rem);
   --text-h1--line-height: 1.02;

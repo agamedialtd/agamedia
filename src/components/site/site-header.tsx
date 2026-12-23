@@ -2,41 +2,41 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { MobileNav } from "@/components/site/mobile-nav";
-import { WordmarkLink } from "@/components/site/wordmark";
-import { ButtonLink } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/cn";
 import { isActiveHref, primaryCta, primaryNav } from "@/lib/nav";
 
-/** The hairline base appears once the page has moved 8px. */
-const SCROLLED_AT = 8;
-
+/**
+ * Direction D shell: a floating black pill. The wordmark, the desktop links and
+ * the one blue CTA sit inside it. On mobile the pill keeps the wordmark and CTA,
+ * and the existing dialog menu sits beside it, so navigation is never hidden
+ * without an alternative (D110, D111).
+ */
 export function SiteHeader() {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > SCROLLED_AT);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 w-full border-b bg-paper",
-        scrolled ? "border-line" : "border-transparent",
-      )}
-    >
-      <Container className="flex h-16 items-center justify-between gap-3 lg:h-20 lg:gap-6">
-        <WordmarkLink className="shrink-0" />
+    <header className="sticky top-0 z-50 w-full bg-d-paper/85 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-[1280px] items-center gap-2 px-3 py-3 md:px-6">
+        <nav
+          aria-label="Primary"
+          className="flex h-12 flex-1 items-center justify-between gap-2 rounded-full bg-d-ink px-2.5 text-white md:mx-auto md:max-w-[760px] md:px-3"
+        >
+          <Link
+            href="/"
+            className="flex shrink-0 items-baseline gap-1.5 rounded-full px-3 py-2"
+          >
+            <span aria-hidden className="flex items-baseline gap-1.5">
+              <span className="text-[16px] font-semibold tracking-[-0.02em]">AGA</span>
+              <span className="font-mono text-[9px] tracking-[0.18em] text-white/50 uppercase">
+                Media
+              </span>
+            </span>
+            <span className="sr-only">AGA Media — home</span>
+          </Link>
 
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center">
-            {primaryNav.map((item) => {
+          <ul className="hidden items-center gap-0.5 lg:flex">
+            {primaryNav.slice(1).map((item) => {
               const active = isActiveHref(pathname, item.href);
               return (
                 <li key={item.href}>
@@ -44,32 +44,22 @@ export function SiteHeader() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative inline-flex h-20 items-center px-3 text-small font-medium transition-colors duration-150 ease-brand hover:text-ink motion-reduce:transition-none",
-                      active ? "text-ink" : "text-muted",
+                      "inline-flex items-center rounded-full px-3 py-2 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors",
+                      active ? "bg-white/10 text-white" : "text-white/55 hover:text-white",
                     )}
                   >
                     {item.label}
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "absolute inset-x-3 bottom-0 h-0.5 bg-signal",
-                        active ? "opacity-100" : "opacity-0",
-                      )}
-                    />
                   </Link>
                 </li>
               );
             })}
           </ul>
-        </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
           <Link
             href={primaryCta.href}
             aria-label={primaryCta.label}
-            className="inline-flex h-11 items-center rounded-sm border border-line-strong px-3 text-small font-medium whitespace-nowrap text-ink transition-colors duration-150 ease-brand hover:border-ink motion-reduce:transition-none lg:hidden"
+            className="rounded-full bg-signal px-3.5 py-2 text-[12px] font-medium whitespace-nowrap text-white sm:px-4"
           >
-            {/* Below 480px the full label needs 118px and would eat the gutter. */}
             <span aria-hidden className="sm:hidden">
               Start
             </span>
@@ -77,14 +67,12 @@ export function SiteHeader() {
               {primaryCta.label}
             </span>
           </Link>
-          {/* A wrapper carries the breakpoint: `hidden` cannot override the
-              `inline-flex` baked into ButtonLink (DECISIONS D26). */}
-          <div className="hidden lg:flex">
-            <ButtonLink href={primaryCta.href}>{primaryCta.label}</ButtonLink>
-          </div>
+        </nav>
+
+        <div className="shrink-0 lg:hidden">
           <MobileNav pathname={pathname} />
         </div>
-      </Container>
+      </div>
     </header>
   );
 }
