@@ -22,6 +22,11 @@ const options = [
     title: "C — Warm paper / crafted",
     body: "Serif display, an editorial grid, catalogue project entries and a terracotta accent. Works with type alone.",
   },
+  {
+    href: "/design-test/d",
+    title: "D — Reference-led (Osmo / Mobbin)",
+    body: "Floating pill nav, giant centred display, a radial deck of tilted frames, a soft product frame and a cropped footer wordmark. Follows the reference captures on purpose.",
+  },
 ];
 
 export default function DesignTestPage() {

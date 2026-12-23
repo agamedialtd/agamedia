@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 const directions = [
   { id: "a", short: "A", label: "A · Editorial" },
   { id: "b", short: "B", label: "B · Cinematic" },
-  { id: "c", short: "C", label: "C · Paper" },
+  { id: "d", short: "D", label: "D · Reference" },
 ];
 
 /** A neutral harness bar. It is not part of any direction. */

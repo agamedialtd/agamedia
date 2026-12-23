@@ -2,11 +2,13 @@ import { notFound } from "next/navigation";
 import { DirectionA } from "@/components/design-test/direction-a";
 import { DirectionB } from "@/components/design-test/direction-b";
 import { DirectionC } from "@/components/design-test/direction-c";
+import { DirectionD } from "@/components/design-test/direction-d";
 
 const directions = {
   a: { title: "A — Bold editorial / technical", Component: DirectionA },
   b: { title: "B — Dark cinematic studio", Component: DirectionB },
   c: { title: "C — Warm paper / crafted", Component: DirectionC },
+  d: { title: "D — Reference-led", Component: DirectionD },
 } as const;
 
 type DirectionId = keyof typeof directions;
