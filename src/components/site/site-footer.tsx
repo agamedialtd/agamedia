@@ -1,11 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
 import { footerColumns } from "@/lib/nav";
 import { site } from "@/lib/site";
 
 /**
- * Direction D footer: a CTA line, the link columns, then the cropped wordmark
- * bleeding off both edges. The wordmark is decorative and hidden from
- * assistive technology.
+ * Direction D footer: a CTA line, the link columns, then the lockup (D18) as a
+ * decorative sign-off — hidden from assistive technology and never a link.
+ * `data-wordmark` is the 8 percent parallax target for the motion system;
+ * without it the lockup simply sits still.
  */
 export function SiteFooter() {
   return (
@@ -21,7 +23,7 @@ export function SiteFooter() {
             </p>
             <Link
               href="/start-a-project"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-d-ink px-5 py-2.5 text-[12px] font-medium text-white"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-signal px-5 py-2.5 text-[12px] font-medium text-white transition-colors hover:bg-signal-ink"
             >
               Start a project <span aria-hidden>→</span>
             </Link>
@@ -56,9 +58,16 @@ export function SiteFooter() {
       </div>
 
       <div aria-hidden className="overflow-hidden">
-        <p className="-mb-[3.5vw] text-center text-[21vw] leading-[0.72] font-semibold tracking-[-0.06em] whitespace-nowrap text-d-ink select-none">
-          AGAMEDIA
-        </p>
+        <div data-wordmark="" className="px-5 pb-10 md:px-8">
+          <Image
+            src={site.logoPath}
+            alt=""
+            width={720}
+            height={283}
+            sizes="(max-width: 768px) 70vw, 420px"
+            className="mx-auto h-auto w-full max-w-[420px] select-none"
+          />
+        </div>
       </div>
     </footer>
   );

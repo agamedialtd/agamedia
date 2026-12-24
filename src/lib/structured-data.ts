@@ -22,6 +22,7 @@ export function organizationSchema(baseUrl: string = site.url) {
     name: site.name,
     legalName: site.legalName,
     url: absoluteUrl("/", baseUrl),
+    logo: absoluteUrl(site.logoPath, baseUrl),
     description: site.description,
     slogan: site.tagline,
   };

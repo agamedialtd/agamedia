@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { Logo } from "@/components/site/wordmark";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/admin/session";
 import { signOutAction } from "@/app/admin/actions";
@@ -35,7 +36,7 @@ async function AdminChrome({ children }: { children: ReactNode }) {
             className="inline-flex min-h-11 items-center gap-2 text-ink"
             aria-label="AGA Media admin — dashboard"
           >
-            <span className="text-h3">AGA</span>
+            <Logo height={20} />
             <span className="font-mono text-label uppercase text-muted">Admin</span>
           </Link>
 

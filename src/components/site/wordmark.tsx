@@ -1,48 +1,68 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { site } from "@/lib/site";
 
 /**
- * Typographic wordmark. The logo file is not supplied yet (DECISIONS D18), so
- * the fallback lockup from DESIGN_DIRECTION section 12 is used: AGA in
- * Instrument Sans 600 and MEDIA in the mono label face.
+ * The supplied lockup (D18), exported by `npm run brand:export`: ink on a light
+ * surface, light inside the black pill, both with transparency so nothing draws
+ * a plate behind them. Decorative — the link carries the accessible name.
  */
+const LOGO = { width: 720, height: 283 } as const;
+
+const tones = {
+  ink: site.logoPath,
+  light: site.logoLightPath,
+} as const;
+
+export type LogoTone = keyof typeof tones;
+
+export function Logo({
+  tone = "ink",
+  height = 20,
+  className,
+  priority = false,
+}: {
+  tone?: LogoTone;
+  height?: number;
+  className?: string;
+  priority?: boolean;
+}) {
+  return (
+    <Image
+      src={tones[tone]}
+      alt=""
+      aria-hidden
+      width={LOGO.width}
+      height={LOGO.height}
+      priority={priority}
+      sizes={`${Math.round((height * LOGO.width) / LOGO.height)}px`}
+      style={{ height, width: "auto" }}
+      className={className}
+    />
+  );
+}
+
+/** The lockup as the home link, for surfaces outside the header pill. */
 export function WordmarkLink({
   className,
   onClick,
+  tone = "ink",
+  height = 20,
 }: {
   className?: string;
   onClick?: () => void;
+  tone?: LogoTone;
+  height?: number;
 }) {
   return (
     <Link
       href="/"
       onClick={onClick}
-      aria-label="AGA Media — home"
-      className={cn("inline-flex min-h-11 items-center text-ink", className)}
+      className={cn("inline-flex min-h-11 items-center", className)}
     >
-      <span>
-        <span className="text-h3">AGA</span>{" "}
-        <span className="ml-0.5 font-mono text-label uppercase text-muted">Media</span>
-      </span>
+      <Logo tone={tone} height={height} />
+      <span className="sr-only">AGA Media — home</span>
     </Link>
-  );
-}
-
-/**
- * Oversized cropped wordmark that closes the footer. Decorative only, so it is
- * hidden from assistive technology and never takes a click. `data-wordmark` is
- * the 8 percent parallax target for the motion system; without it the wordmark
- * simply sits still.
- */
-export function FooterWordmark() {
-  return (
-    <div aria-hidden className="w-full overflow-hidden">
-      <p
-        data-wordmark=""
-        className="translate-y-[0.16em] whitespace-nowrap text-center text-[18.8vw] leading-[0.75] font-semibold tracking-[-0.045em] text-ink select-none"
-      >
-        AGAMEDIA
-      </p>
-    </div>
   );
 }

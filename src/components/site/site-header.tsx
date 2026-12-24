@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MobileNav } from "@/components/site/mobile-nav";
+import { Logo } from "@/components/site/wordmark";
 import { cn } from "@/lib/cn";
 import { isActiveHref, primaryCta, primaryNav } from "@/lib/nav";
 
@@ -22,16 +23,8 @@ export function SiteHeader() {
           aria-label="Primary"
           className="flex h-12 flex-1 items-center justify-between gap-2 rounded-full bg-d-ink px-2.5 text-white md:mx-auto md:max-w-[760px] md:px-3"
         >
-          <Link
-            href="/"
-            className="flex shrink-0 items-baseline gap-1.5 rounded-full px-3 py-2"
-          >
-            <span aria-hidden className="flex items-baseline gap-1.5">
-              <span className="text-[16px] font-semibold tracking-[-0.02em]">AGA</span>
-              <span className="font-mono text-[9px] tracking-[0.18em] text-white/50 uppercase">
-                Media
-              </span>
-            </span>
+          <Link href="/" className="flex shrink-0 items-center rounded-full px-3 py-2">
+            <Logo tone="light" height={22} priority />
             <span className="sr-only">AGA Media — home</span>
           </Link>
 

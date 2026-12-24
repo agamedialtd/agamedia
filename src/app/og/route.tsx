@@ -1,13 +1,25 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/site";
 
 /**
  * The share card (Stage 16) at a stable URL, so every page can reference the
- * same image from `pageMetadata`. The content depends only on site constants,
- * so it is cached for a year. Typographic, from the design tokens: no
- * photograph exists to use, and nothing needs to be kept in sync with it.
+ * same image from `pageMetadata`. The content depends only on site constants
+ * and the exported lockup (D18), so it is cached for a year.
  */
+function lockupDataUrl(): string | null {
+  try {
+    const file = path.join(process.cwd(), "public", site.logoPath.replace(/^\//, ""));
+    return `data:image/png;base64,${readFileSync(file).toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
 export function GET() {
+  const lockup = lockupDataUrl();
+
   const image = new ImageResponse(
     (
       <div
@@ -22,17 +34,21 @@ export function GET() {
           padding: "72px",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            fontSize: 40,
-            letterSpacing: "-0.03em",
-          }}
-        >
-          <span style={{ fontWeight: 700 }}>AGA</span>
-          <span style={{ fontWeight: 400, marginLeft: 8, color: "#5f6168" }}>MEDIA</span>
-        </div>
+        {lockup ? (
+          // eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders its own img
+          <img src={lockup} alt="" width={240} height={94} />
+        ) : (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              fontSize: 40,
+              letterSpacing: "-0.03em",
+            }}
+          >
+            <span style={{ fontWeight: 700 }}>{site.name}</span>
+          </div>
+        )}
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
