@@ -6,7 +6,7 @@
  * Rules it implements (DESIGN_DIRECTION 8):
  * - one GSAP context per page, reverted before the next one starts;
  * - section reveals are opacity plus a 24px rise, 480ms, once;
- * - every rule, the footer wordmark and the hero pulse are transform-only;
+ * - every rule and the footer wordmark are transform-only;
  * - Lenis smooths the wheel on desktop pointer devices and is otherwise absent.
  */
 
@@ -15,13 +15,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type Lenis from "lenis";
 
 import { keyboardScrollDestination } from "@/lib/motion/keyboard-scroll";
-import { HERO_PULSE_SVG_OFFSETS } from "@/lib/motion/pulse";
 
-const REVEAL_DURATION = 0.48;
 const RULE_DURATION = 0.48;
 const WORDMARK_PARALLAX_PERCENT = 8;
 const WORDMARK_SCRUB = 0.4;
-const PULSE_STEP_DURATION = 1.6;
 
 /** Keys typed in here belong to the field, never to the page. */
 const EDITABLE_SELECTOR = "input, textarea, select, [contenteditable='true']";
@@ -34,15 +31,6 @@ export async function startScrollSystem({
   gsap.registerPlugin(ScrollTrigger);
 
   const context = gsap.context(() => {
-    for (const element of gsap.utils.toArray<HTMLElement>("[data-reveal]")) {
-      gsap.to(element, {
-        opacity: 1,
-        y: 0,
-        duration: REVEAL_DURATION,
-        ease: "power3.out",
-        scrollTrigger: { trigger: element, start: "top 92%", once: true },
-      });
-    }
 
     for (const element of gsap.utils.toArray<HTMLElement>("[data-rule]")) {
       gsap.to(element, {
@@ -67,16 +55,6 @@ export async function startScrollSystem({
       });
     }
 
-    const pulse = document.querySelector<SVGCircleElement>("[data-hero-pulse]");
-    if (pulse) {
-      const timeline = gsap.timeline({
-        repeat: -1,
-        defaults: { duration: PULSE_STEP_DURATION, ease: "power2.inOut" },
-      });
-      for (const [x, y] of HERO_PULSE_SVG_OFFSETS) {
-        timeline.to(pulse, { x, y });
-      }
-    }
   });
 
   let lenis: Lenis | null = null;
