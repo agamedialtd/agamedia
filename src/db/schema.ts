@@ -122,6 +122,9 @@ export const projectMedia = pgTable(
     filePath: text("file_path").notNull(),
     mediaType: projectMediaType("media_type").default("image").notNull(),
     altText: text("alt_text").default("").notNull(),
+    /* Video only: the still that the card, the deck and the player show before
+       playback. A video without one is refused by the public gate (D114). */
+    posterPath: text("poster_path"),
     width: integer("width"),
     height: integer("height"),
     displayOrder: integer("display_order").default(0).notNull(),

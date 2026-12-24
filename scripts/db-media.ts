@@ -49,7 +49,9 @@ async function main() {
   );
 
   const assets = await db.select({ filePath: mediaAssets.filePath }).from(mediaAssets);
-  const projectRows = await db.select({ filePath: projectMedia.filePath }).from(projectMedia);
+  const projectRows = await db
+    .select({ filePath: projectMedia.filePath, posterPath: projectMedia.posterPath })
+    .from(projectMedia);
   const testimonialRows = await db.select({ imagePath: testimonials.imagePath }).from(testimonials);
   const articleRows = await db.select({ coverImagePath: articles.coverImagePath }).from(articles);
 
@@ -57,6 +59,10 @@ async function main() {
   const filePaths = new Set(files);
   const referenced = new Set<string>([
     ...projectRows.map((row) => row.filePath),
+    /* A video's poster is referenced by the same row that plays it (D114). */
+    ...projectRows
+      .map((row) => row.posterPath)
+      .filter((value): value is string => typeof value === "string"),
     ...testimonialRows
       .map((row) => row.imagePath)
       .filter((value): value is string => typeof value === "string"),

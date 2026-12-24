@@ -24,6 +24,9 @@
     "db:demo:clear": "tsx scripts/db-demo.ts --clear",
     "db:admin": "tsx scripts/db-admin.ts",
     "db:media": "tsx scripts/db-media.ts",
+    "db:media:import": "tsx scripts/media-import.ts",
+    "media:compress": "tsx scripts/media-compress.ts",
+    "brand:export": "tsx scripts/brand-export.ts",
     "db:enquiry": "tsx scripts/db-enquiry-verify.ts",
     "db:enquiry:clear": "tsx scripts/db-enquiry-verify.ts --clear"
   },
@@ -48,6 +51,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
+    "ffmpeg-static": "^5.3.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",

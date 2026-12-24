@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { ArrowLink } from "@/components/ui/arrow-link";
-import { EmptyState } from "@/components/ui/empty-state";
 import { ProjectCard } from "@/components/work/project-card";
 import {
   filterProjectsByCategory,
@@ -11,6 +9,9 @@ import { getPublishedProjects } from "@/content/repository";
 
 type WorkQuery = Record<string, string | string[] | undefined>;
 
+const filterBase =
+  "inline-flex min-h-11 items-center rounded-full px-4 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors";
+
 function FilterLink({ href, active, children }: { href: string; active: boolean; children: string }) {
   return (
     <Link
@@ -18,8 +19,8 @@ function FilterLink({ href, active, children }: { href: string; active: boolean;
       aria-current={active ? "page" : undefined}
       className={
         active
-          ? "inline-flex min-h-11 items-center rounded-sm border border-ink bg-ink px-4 font-mono text-label uppercase text-paper"
-          : "inline-flex min-h-11 items-center rounded-sm border border-line px-4 font-mono text-label uppercase text-muted hover:border-line-strong hover:text-ink"
+          ? `${filterBase} bg-signal text-white`
+          : `${filterBase} border border-d-line bg-white text-d-ink hover:border-d-ink/30`
       }
     >
       {children}
@@ -29,8 +30,8 @@ function FilterLink({ href, active, children }: { href: string; active: boolean;
 
 /**
  * The listing, resolved inside the page's Suspense boundary because it reads
- * `searchParams`. Filters are plain links, so the list works without
- * JavaScript and every state is a real URL.
+ * `searchParams`. Filters are plain links styled as D pills, so the list works
+ * without JavaScript and every state is a real URL (DESIGN_DIRECTION_V2 rule 1).
  */
 export async function WorkIndex({ searchParams }: { searchParams: Promise<WorkQuery> }) {
   const query = await searchParams;
@@ -45,13 +46,24 @@ export async function WorkIndex({ searchParams }: { searchParams: Promise<WorkQu
 
   if (projects.length === 0) {
     return (
-      <EmptyState
-        className="mt-10"
-        label="Portfolio"
-        title="Case studies are in preparation."
-        description="Five projects are completed and confirmed. Each case study is published here once its write-up, imagery and framing are checked. Nothing is presented as finished before then."
-        action={<ArrowLink href="/start-a-project">Start a project</ArrowLink>}
-      />
+      <div className="mx-auto mt-10 max-w-[820px] rounded-2xl border border-d-line bg-d-surface p-8 text-center md:p-12">
+        <p className="font-mono text-[10px] tracking-[0.18em] text-d-muted uppercase">Portfolio</p>
+        <h2 className="mx-auto mt-4 max-w-[24ch] text-[22px] leading-snug font-medium tracking-[-0.01em]">
+          Case studies are in preparation.
+        </h2>
+        <p className="mx-auto mt-3 max-w-[52ch] text-[14px] leading-relaxed text-d-muted">
+          Five projects are completed and confirmed. Each case study is published here once its
+          write-up, imagery and framing are checked. Nothing is presented as finished before then.
+        </p>
+        <p className="mt-6">
+          <Link
+            href="/start-a-project"
+            className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-2.5 text-[12px] font-medium text-white transition-colors hover:bg-signal-ink"
+          >
+            Start a project <span aria-hidden>→</span>
+          </Link>
+        </p>
+      </div>
     );
   }
 
@@ -59,7 +71,7 @@ export async function WorkIndex({ searchParams }: { searchParams: Promise<WorkQu
     <div className="mt-10">
       <nav
         aria-label="Filter projects by category"
-        className="flex flex-wrap items-center gap-x-2 gap-y-2"
+        className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2"
       >
         <FilterLink href="/work" active={requested === undefined}>
           All work
@@ -75,23 +87,34 @@ export async function WorkIndex({ searchParams }: { searchParams: Promise<WorkQu
         ))}
       </nav>
 
-      <p className="mt-6 font-mono text-label uppercase text-muted">
+      <p className="mt-6 text-center font-mono text-[10px] tracking-[0.16em] text-d-muted uppercase">
         {visible.length} published
         {requested === undefined ? "" : ` in ${requested}`}
       </p>
 
       {visible.length === 0 ? (
-        <EmptyState
-          className="mt-8"
-          label="Filter"
-          title="No published case study in this category yet."
-          description="The filters only list categories a published project actually uses. Clear the filter to see everything that is live."
-          action={<ArrowLink href="/work">All work</ArrowLink>}
-        />
+        <div className="mx-auto mt-8 max-w-[820px] rounded-2xl border border-d-line bg-d-surface p-8 text-center">
+          <p className="font-mono text-[10px] tracking-[0.18em] text-d-muted uppercase">Filter</p>
+          <h2 className="mx-auto mt-4 max-w-[26ch] text-[20px] leading-snug font-medium tracking-[-0.01em]">
+            No published case study in this category yet.
+          </h2>
+          <p className="mx-auto mt-3 max-w-[52ch] text-[14px] leading-relaxed text-d-muted">
+            The filters only list categories a published project actually uses. Clear the filter to
+            see everything that is live.
+          </p>
+          <p className="mt-6">
+            <Link
+              href="/work"
+              className="inline-flex items-center gap-2 rounded-full border border-d-line bg-white px-5 py-2.5 text-[12px] font-medium"
+            >
+              All work <span aria-hidden>→</span>
+            </Link>
+          </p>
+        </div>
       ) : (
-        <ul className="mt-8 flex flex-col gap-6">
+        <ul data-reveal-group="" className="mt-8 grid gap-4 md:grid-cols-2">
           {visible.map((project, index) => (
-            <li key={project.slug} className="flex">
+            <li key={project.slug} data-reveal="" className="flex">
               <ProjectCard project={project} variant={projectCardVariant(project)} index={index} />
             </li>
           ))}

@@ -30,10 +30,14 @@ export type PublishedProject = {
 /**
  * Publishable project imagery. Dimensions are required so a frame never shifts
  * when an image loads, and alt text is required so an image is never announced
- * as nothing (DESIGN_DIRECTION 10).
+ * as nothing (DESIGN_DIRECTION 10). A video carries a poster still and is
+ * published only with one, because a player without a poster is a black box
+ * until it loads (DECISIONS D114).
  */
 export type PublishedProjectMedia = {
   filePath: string;
+  mediaType: "image" | "video";
+  posterPath: string | null;
   altText: string;
   width: number;
   height: number;
@@ -77,13 +81,19 @@ export function isPublicProject(project: Pick<Project, "status">): boolean {
  * dimensions. Anything else stays out rather than rendering a guessed frame.
  */
 export function isPublicProjectMedia(
-  media: Pick<ProjectMedia, "mediaType" | "filePath" | "altText" | "width" | "height">,
+  media: Pick<
+    ProjectMedia,
+    "mediaType" | "filePath" | "posterPath" | "altText" | "width" | "height"
+  >,
 ): boolean {
-  if (media.mediaType !== "image") return false;
   if (media.filePath.trim().length === 0) return false;
   if (media.altText.trim().length === 0) return false;
   if (media.width === null || media.height === null) return false;
-  return media.width > 0 && media.height > 0;
+  if (media.width <= 0 || media.height <= 0) return false;
+  if (media.mediaType === "video") {
+    return media.posterPath !== null && media.posterPath.trim().length > 0;
+  }
+  return media.mediaType === "image";
 }
 
 /**

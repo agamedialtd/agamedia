@@ -1,0 +1,1 @@
+ALTER TABLE "project_media" ADD COLUMN "poster_path" text;

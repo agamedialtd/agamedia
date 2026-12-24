@@ -63,6 +63,7 @@ async function readProjectMedia(
       projectId: projectMedia.projectId,
       mediaType: projectMedia.mediaType,
       filePath: projectMedia.filePath,
+      posterPath: projectMedia.posterPath,
       altText: projectMedia.altText,
       width: projectMedia.width,
       height: projectMedia.height,
@@ -76,6 +77,8 @@ async function readProjectMedia(
     const list = grouped.get(row.projectId) ?? [];
     list.push({
       filePath: row.filePath,
+      mediaType: row.mediaType,
+      posterPath: row.posterPath,
       altText: row.altText,
       width: row.width,
       height: row.height,

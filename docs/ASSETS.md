@@ -76,3 +76,59 @@ Images with text baked in (screenshots) are welcome. Do not apply filters, borde
 
 **Insights**
 - [ ] Three article drafts, or none at all and the section stays hidden
+
+## 4. Per-project intake (the folder names the site actually uses)
+
+The five project folders under `assets-inbox/work/` are already created and match the
+slugs in the database. Drop files into the named folder; do not rename, crop or
+compress them first.
+
+```
+assets-inbox/work/noc-voting-platform/
+  01-cover.jpg        the one image that carries the project
+  02-ui.jpg           a second screen, a flow, a detail
+  03-mobile.jpg       a phone screen, uncropped
+  ...
+```
+
+| File | What it becomes | Required |
+|---|---|---|
+| `01-cover.*` | the work card, the case-study hero, the home deck frame | one per project, before any frame can ship |
+| `02-…`, `03-…` | the case-study gallery, two-up 4:3 frames | 1–4 per project |
+| `NN-mobile.*` | the phone treatment | optional |
+| `logo-*` | favicon and the `/og` share card; the footer mark if it survives at small sizes | vector preferred; the JPG we have is not enough for the pill |
+
+Two more rules for the folder:
+
+- **`alt.json`** — a small JSON file mapping each file name to its alt text. The public
+  gate refuses media without alt text, so the importer will not guess. Example:
+  `{ "01-cover.png": "Goshbeth Limited homepage: …" }`.
+- **A video needs a poster.** An MP4 cover is stored with a still beside it named
+  `<name>-poster.png` (so `01-cover.mp4` + `01-cover-poster.png`). The index, the deck
+  and the cards show the still with a mono "Video" chip; the case study plays the file
+  in place, muted and looping with no native controls (D114). Without the poster the
+  video is refused.
+
+Import with `npm run db:media:import` (`--dry` to preview, `--force` to replace a
+project's existing media, or name one slug). It validates every file from its bytes with
+the same rules the admin uploader uses, copies it to `public/uploads/YYYY/MM/`, and
+writes the asset and project rows together.
+
+**Brand.** `assets-inbox/brand/logo-1024.png` is the artwork: black lockup on a white
+square with a wide margin. `logo.svg` is a CorelDRAW export that draws its lettering with
+SVG fonts, which Chromium no longer renders, so it is not shipped. `npm run brand:export`
+measures the artwork's real bounding box and writes `public/brand/aga-media-logo.png`
+(ink, transparent), `public/brand/aga-media-logo-light.png` (paper, transparent) and the
+`favicon.ico`, `icon.png` and `apple-icon.png` app files. Re-run it whenever the source
+changes; nothing else generates those six files.
+
+What happens to them: the format is sniffed, the real dimensions read, the file
+resized to a 2400px longest side, converted to WebP, metadata stripped, alt text
+written in plain language for your approval, then stored under
+`public/uploads/YYYY/MM/<id>.webp` and attached to the project. The public gate
+refuses any image without alt text and measured dimensions, so nothing half-finished
+can reach a page.
+
+Limits the uploader enforces: PNG, JPEG or WebP only, 5 MB per file, signature
+checked against the bytes rather than the browser's claim (Stage 13 rules). The
+filesystem driver writes locally only; on Vercel uploads need a blob store (D109).

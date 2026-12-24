@@ -1,13 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
-import { cn } from "@/lib/cn";
+import { SoftFrame } from "@/components/ui/soft-frame";
 import type { ProjectCardVariant } from "@/content/portfolio";
 import type { PublishedProject } from "@/content/visibility";
 
 /**
- * The three listing presentations from DESIGN_DIRECTION 7. The variant is
- * decided by what the record actually contains, never by position, so a
- * name-only record cannot be dressed up as a finished case study.
+ * Direction D listing presentations. The variant is still decided by what the
+ * record actually contains, never by position (portfolio.ts, D34), so a
+ * name-only record cannot be dressed up as a finished case study. The
+ * presentation changed; the rule did not.
  */
 
 function facts(project: PublishedProject): string[] {
@@ -19,24 +19,11 @@ function facts(project: PublishedProject): string[] {
   return entries;
 }
 
-function Facts({ project, className }: { project: PublishedProject; className?: string }) {
-  const entries = facts(project);
-  if (entries.length === 0) return null;
-  return (
-    <div className={cn("flex items-center gap-3", className)}>
-      {/* Hover treatment for Stage 14: an accent rule draws in and the metadata
-          lifts 2px. Transform-only, and the facts stay at full contrast and in
-          the document, so nothing is hover-only information (D98). */}
-      <span
-        aria-hidden
-        className="h-px w-6 origin-left scale-x-0 bg-signal transition-transform duration-200 ease-brand group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:scale-x-100 motion-reduce:transition-none"
-      />
-      <p className="font-mono text-label uppercase text-muted transition-transform duration-200 ease-brand group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:translate-y-0 motion-reduce:transition-none">
-        {entries.join(" · ")}
-      </p>
-    </div>
-  );
-}
+const arrow =
+  "text-[13px] text-signal transition-transform duration-150 ease-brand group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0";
+
+const blueLink =
+  "flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-signal uppercase";
 
 export function ProjectCard({
   project,
@@ -50,35 +37,26 @@ export function ProjectCard({
   const href = `/work/${project.slug}`;
   const ordinal = String(index + 1).padStart(2, "0");
   const cover = project.media[0];
+  const entries = facts(project);
 
   if (variant === "large" && cover) {
     return (
-      <Link
-        href={href}
-        data-cursor=""
-        className="group flex flex-col rounded-md border border-line bg-paper p-5 transition-colors duration-200 ease-brand hover:border-line-strong motion-reduce:transition-none sm:p-6"
-      >
-        <div className="overflow-hidden rounded-sm border border-line bg-paper-2">
-          <Image
-            src={cover.filePath}
-            alt={cover.altText}
-            width={cover.width}
-            height={cover.height}
-            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 60vw, 760px"
-            loading="lazy"
-            className="h-auto w-full"
-          />
-        </div>
-        <div className="mt-6 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h2 className="text-h3">{project.name}</h2>
-            {project.summary ? (
-              <p className="mt-2 max-w-xl text-body text-muted">{project.summary}</p>
-            ) : null}
-          </div>
-          <span className="font-mono text-label text-muted">{ordinal}</span>
-        </div>
-        <Facts project={project} className="mt-5" />
+      <Link href={href} data-cursor="" className="group flex h-full w-full flex-col">
+        <SoftFrame
+          media={cover}
+          meta={entries.length > 0 ? entries.join(" · ") : null}
+          title={project.name}
+          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 600px"
+          className="w-full transition-transform duration-200 ease-brand group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+        />
+        {project.summary ? (
+          <p className="mt-4 max-w-[52ch] text-[14px] leading-relaxed text-d-muted">
+            {project.summary}
+          </p>
+        ) : null}
+        <p className={`${blueLink} mt-3`}>
+          Read the case study <span aria-hidden className={arrow}>→</span>
+        </p>
       </Link>
     );
   }
@@ -88,24 +66,24 @@ export function ProjectCard({
       <Link
         href={href}
         data-cursor=""
-        className="group flex min-h-24 w-full flex-col justify-between gap-4 rounded-md border border-line bg-paper p-5 transition-colors duration-200 ease-brand hover:border-line-strong motion-reduce:transition-none sm:p-6"
+        className="group flex h-full w-full flex-col justify-between gap-6 rounded-2xl border border-d-line bg-d-surface p-6 transition-transform duration-200 ease-brand hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="font-mono text-label text-muted">{ordinal}</p>
-            <h2 className="mt-2 text-h3">{project.name}</h2>
-            {project.summary ? (
-              <p className="mt-2 max-w-xl text-body text-muted">{project.summary}</p>
-            ) : null}
-          </div>
-          <span
-            aria-hidden
-            className="text-body text-muted transition-transform duration-150 ease-brand group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-          >
-            →
-          </span>
+        <div>
+          <p className="font-mono text-[10px] tracking-[0.16em] text-d-muted uppercase">
+            {entries.length > 0 ? entries.join(" · ") : "Case study"}
+          </p>
+          <h2 className="mt-3 text-[20px] leading-snug font-medium tracking-[-0.01em]">
+            {project.name}
+          </h2>
+          {project.summary ? (
+            <p className="mt-2 max-w-[46ch] text-[14px] leading-relaxed text-d-muted">
+              {project.summary}
+            </p>
+          ) : null}
         </div>
-        <Facts project={project} className="mt-4" />
+        <p className={blueLink}>
+          Read the case study <span aria-hidden className={arrow}>→</span>
+        </p>
       </Link>
     );
   }
@@ -114,17 +92,16 @@ export function ProjectCard({
     <Link
       href={href}
       data-cursor=""
-      className="group flex min-h-14 w-full items-center justify-between gap-4 border-b border-line py-4 transition-colors duration-150 ease-brand hover:border-ink motion-reduce:transition-none"
+      className="group flex min-h-14 w-full items-center justify-between gap-4 rounded-2xl border border-d-line bg-d-surface px-6 py-4 transition-transform duration-200 ease-brand hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      <span className="font-mono text-label text-muted">{ordinal}</span>
-      <h2 className="min-w-0 text-body font-medium">{project.name}</h2>
-      <Facts project={project} className="hidden sm:flex" />
-      <span
-        aria-hidden
-        className="text-body text-muted transition-transform duration-150 ease-brand group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-      >
-        →
-      </span>
+      <span className="font-mono text-[10px] tracking-[0.16em] text-d-muted">{ordinal}</span>
+      <h2 className="min-w-0 flex-1 text-[17px] font-medium">{project.name}</h2>
+      {entries.length > 0 ? (
+        <span className="font-mono text-[10px] tracking-[0.16em] text-d-muted uppercase max-sm:hidden">
+          {entries.join(" · ")}
+        </span>
+      ) : null}
+      <span aria-hidden className={arrow}>→</span>
     </Link>
   );
 }

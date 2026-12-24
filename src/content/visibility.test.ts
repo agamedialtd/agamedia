@@ -3,6 +3,7 @@ import type { Article, Project, Testimonial } from "@/db/schema";
 import {
   isPublicArticle,
   isPublicProject,
+  isPublicProjectMedia,
   isPublicTestimonial,
   toPublishedProject,
   toPublishedTestimonial,
@@ -65,6 +66,48 @@ describe("isPublicArticle", () => {
 
   it("keeps a scheduled article private until its timestamp arrives", () => {
     expect(article("published", new Date(now.getTime() + 1000))).toBe(false);
+  });
+});
+
+const mediaRow = (overrides: Record<string, unknown> = {}) => ({
+  mediaType: "image" as const,
+  filePath: "/uploads/2026/12/a.jpg",
+  posterPath: null as string | null,
+  altText: "The dashboard",
+  width: 1600,
+  height: 900,
+  ...overrides,
+});
+
+describe("isPublicProjectMedia", () => {
+  it("admits a complete image", () => {
+    expect(isPublicProjectMedia(mediaRow())).toBe(true);
+  });
+
+  it("refuses an image without alt text, a path or measured dimensions", () => {
+    expect(isPublicProjectMedia(mediaRow({ altText: "   " }))).toBe(false);
+    expect(isPublicProjectMedia(mediaRow({ filePath: "" }))).toBe(false);
+    expect(isPublicProjectMedia(mediaRow({ width: null }))).toBe(false);
+    expect(isPublicProjectMedia(mediaRow({ height: 0 }))).toBe(false);
+  });
+
+  it("admits a video only when it carries a poster", () => {
+    const video = mediaRow({ mediaType: "video", filePath: "/uploads/2026/12/a.mp4" });
+    expect(isPublicProjectMedia(video)).toBe(false);
+    expect(isPublicProjectMedia({ ...video, posterPath: "/uploads/2026/12/a-poster.jpg" })).toBe(
+      true,
+    );
+    expect(isPublicProjectMedia({ ...video, posterPath: "   " })).toBe(false);
+  });
+
+  it("refuses a video that has no alt text or dimensions either", () => {
+    const video = mediaRow({
+      mediaType: "video",
+      filePath: "/uploads/2026/12/a.mp4",
+      posterPath: "/uploads/2026/12/a-poster.jpg",
+    });
+    expect(isPublicProjectMedia({ ...video, altText: "" })).toBe(false);
+    expect(isPublicProjectMedia({ ...video, width: null })).toBe(false);
   });
 });
 

@@ -1,14 +1,18 @@
 /**
- * Stage 14 bundle report.
+ * Bundle report and gate (Stage 14, revised after direction D, D119).
  *
  * Reads the production build and answers three questions with numbers from the
  * files themselves, not from an intention:
  *
- *   1. what the hero's WebGL layer costs, gzipped;
- *   2. what the motion system (GSAP + ScrollTrigger) costs, and whether Lenis is
- *      in its own chunk so phones never fetch it;
+ *   1. what the motion system (GSAP + ScrollTrigger) costs, gzipped;
+ *   2. whether Lenis is in its own chunk, so phones never fetch it;
  *   3. whether either chunk is referenced by the prerendered homepage — if it
  *      is, every device downloads it and the "0KB on gated devices" gate fails.
+ *
+ * The WebGL hero the first version of this gate measured was retired with the
+ * direction D hero (D119), so there is no hero budget to spend. The gate now
+ * fails if the motion chunk disappears entirely, which would mean the report had
+ * quietly stopped measuring anything.
  *
  * Exit code 1 on a failed gate. Run `npm run build` first.
  */
@@ -20,8 +24,7 @@ import { gzipSync } from "node:zlib";
 const CHUNKS_DIR = join(".next", "static", "chunks");
 const HOME_HTML = join(".next", "server", "app", "index.html");
 
-const HERO_BUDGET_KB = 120;
-const HERO_MARKER = "uProjection";
+const MOTION_BUDGET_KB = 120;
 const MOTION_MARKER = "ScrollTrigger";
 const SMOOTH_MARKER = "lenis-smooth";
 
@@ -51,7 +54,6 @@ const chunks = walk(CHUNKS_DIR)
       name: path.split(/[\\/]/).pop() ?? path,
       raw: source.length,
       gzip: gzipSync(source, { level: 9 }).length,
-      hero: text.includes(HERO_MARKER),
       motion: text.includes(MOTION_MARKER),
       smooth: text.includes(SMOOTH_MARKER),
     };
@@ -60,36 +62,41 @@ const chunks = walk(CHUNKS_DIR)
 const home = readFileSync(HOME_HTML, "utf8");
 const referenced = (name: string) => home.includes(name);
 
-const hero = chunks.filter((chunk) => chunk.hero);
 const motion = chunks.filter((chunk) => chunk.motion);
 const smooth = chunks.filter((chunk) => chunk.smooth);
 
-const heroGzip = hero.reduce((total, chunk) => total + chunk.gzip, 0);
 const motionGzip = motion.reduce((total, chunk) => total + chunk.gzip, 0);
 const smoothGzip = smooth.reduce((total, chunk) => total + chunk.gzip, 0);
 
-console.log("Stage 14 bundle report");
+console.log("Bundle report");
 console.log("");
-for (const chunk of [...hero, ...motion, ...smooth]) {
+for (const chunk of [...motion, ...smooth]) {
   console.log(`  ${chunk.name}  ${kb(chunk.raw)} raw  ${kb(chunk.gzip)} gzip`);
 }
 console.log("");
-console.log(`  hero WebGL layer      ${kb(heroGzip)} gzip (budget ${HERO_BUDGET_KB}KB)`);
-console.log(`  motion system         ${kb(motionGzip)} gzip`);
+console.log(`  motion system         ${kb(motionGzip)} gzip (budget ${MOTION_BUDGET_KB}KB)`);
 console.log(`  Lenis, separate chunk ${kb(smoothGzip)} gzip`);
 console.log("");
 
 let failed = false;
 
-if (hero.length === 0) {
-  console.error("No hero chunk found: the build no longer contains the WebGL layer.");
+if (motion.length === 0) {
+  console.error("No motion chunk found: the report would measure nothing.");
   failed = true;
 }
-if (heroGzip > HERO_BUDGET_KB * 1024) {
-  console.error(`Hero layer is ${kb(heroGzip)} gzipped; the gate is ${HERO_BUDGET_KB}KB.`);
+if (motionGzip > MOTION_BUDGET_KB * 1024) {
+  console.error(`Motion system is ${kb(motionGzip)} gzipped; the gate is ${MOTION_BUDGET_KB}KB.`);
   failed = true;
 }
-for (const chunk of [...hero, ...motion, ...smooth]) {
+if (smooth.length === 0) {
+  console.error("Lenis is no longer in its own chunk: phones would download it.");
+  failed = true;
+}
+if (smooth.some((chunk) => motion.some((shared) => shared.path === chunk.path))) {
+  console.error("Lenis shares a chunk with the motion system: phones would download it.");
+  failed = true;
+}
+for (const chunk of [...motion, ...smooth]) {
   if (referenced(chunk.name)) {
     console.error(`${chunk.name} is referenced by the prerendered homepage: it loads on gated devices.`);
     failed = true;
@@ -99,7 +106,7 @@ for (const chunk of [...hero, ...motion, ...smooth]) {
 console.log(
   failed
     ? "Gates failed."
-    : "Gates passed: hero within budget, and no motion or WebGL chunk is in the homepage's first paint.",
+    : "Gates passed: motion within budget, Lenis separate, and neither chunk is in the homepage's first paint.",
 );
 
 process.exit(failed ? 1 : 0);

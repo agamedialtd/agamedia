@@ -73,7 +73,16 @@ describe("projectCardVariant", () => {
         project({
           slug: "a",
           name: "A",
-          media: [{ filePath: "/images/a.webp", altText: "A screen", width: 1600, height: 900 }],
+          media: [
+            {
+              filePath: "/uploads/a.webp",
+              mediaType: "image",
+              posterPath: null,
+              altText: "A screen",
+              width: 1600,
+              height: 900,
+            },
+          ],
         }),
       ),
     ).toBe("large");
@@ -164,7 +173,16 @@ describe("caseStudySections", () => {
       deliverables: ["A website"],
       technologyStack: ["Next.js"],
       verifiedOutcomes: ["Verified outcome"],
-      media: [{ filePath: "/images/a.webp", altText: "A screen", width: 1600, height: 900 }],
+      media: [
+        {
+          filePath: "/uploads/a.webp",
+          mediaType: "image",
+          posterPath: null,
+          altText: "A screen",
+          width: 1600,
+          height: 900,
+        },
+      ],
       category: "Business Systems",
     });
     const other = project({ slug: "b", name: "B", category: "Business Systems" });
