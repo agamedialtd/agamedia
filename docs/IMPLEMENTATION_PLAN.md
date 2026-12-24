@@ -408,6 +408,10 @@ Verified 24 Dec 2026 (18C–18E): the last four public routes are direction D �
 
 Not verified: the assessment's full answer path in a browser (its 25 tests cover every combination), and the article template against a published record — the development database is in preview state, so `/insights` shows its empty state.
 
+Deployed 24 Dec 2026 (18E): pushed `af31cbe` to `origin/main`, which the Vercel Git integration built and promoted to production on project `agamedia-21as` (https://agamedia-21as.vercel.app). Checked live: `/`, `/work`, `/solutions/market-entry`, `/about`, `/assessment` and `/og` all 200; the seven project media files, both brand lockups, `favicon.ico` and `icon.png` all 200 (the force-add in D121 was necessary — nothing under `public/uploads/` ships otherwise); both video covers on `/work` reach `readyState` 4 with `controls` absent, one playing and one paused below the fold.
+
+Still external: the domain itself (D16), the production Neon branch, and the blob store that an admin upload needs (RUNBOOK item 7). `npm run check:prod` has not been run because no `.env.production.local` exists in the working copy.
+
 ---
 
 
