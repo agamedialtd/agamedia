@@ -122,12 +122,12 @@ measures the artwork's real bounding box and writes `public/brand/aga-media-logo
 `favicon.ico`, `icon.png` and `apple-icon.png` app files. Re-run it whenever the source
 changes; nothing else generates those six files.
 
-What happens to them: the format is sniffed, the real dimensions read, the file
-resized to a 2400px longest side, converted to WebP, metadata stripped, alt text
-written in plain language for your approval, then stored under
-`public/uploads/YYYY/MM/<id>.webp` and attached to the project. The public gate
-refuses any image without alt text and measured dimensions, so nothing half-finished
-can reach a page.
+What happens to them: the format is sniffed from the bytes rather than trusted from the
+browser, the real dimensions are read, and alt text is required. The file is then copied
+as supplied to `public/uploads/YYYY/MM/<id>.<ext>` and attached to the project; it is not
+re-encoded here — `next/image` resizes and re-encodes per request at the width the page
+renders. The public gate refuses any image without alt text and measured dimensions, so
+nothing half-finished can reach a page.
 
 Limits the uploader enforces: PNG, JPEG or WebP only, 5 MB per file, signature
 checked against the bytes rather than the browser's claim (Stage 13 rules). The

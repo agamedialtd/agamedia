@@ -107,7 +107,7 @@ Not recorded: Lighthouse scores, real-device testing, a deployed HTTPS response,
 4. **Analytics data** — the component is wired but only renders on Vercel.
 5. **Restore rehearsal** — procedure written, not yet performed (runbook §9).
 6. **WAF rules** — to be added in the Vercel firewall; the application limiters are already in place.
-7. **Content and assets** — founder photograph, logo, testimonial portraits, final domain (D16–D18); the site hides those sections rather than showing placeholders.
+7. **Content and assets** — the logo (D18), the project covers and galleries and the founder portrait are supplied; still open: the founder story, role and experience, testimonial text with permission and portraits, and the final domain (D16–D18). The site hides those sections rather than showing placeholders.
 
 ---
 
