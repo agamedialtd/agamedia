@@ -9,6 +9,9 @@ const ratios = {
   "1/1": "aspect-square",
 } as const;
 
+/** `natural` keeps a phone screenshot at its own shape instead of cropping it. */
+type FrameRatio = keyof typeof ratios | "natural";
+
 /**
  * Direction D soft frame (DESIGN_DIRECTION_V2 section 3): a sand shell with a
  * 20px inner clip holding one real screenshot, metadata and title over it.
@@ -37,7 +40,7 @@ export function SoftFrame({
   meta?: string | null;
   title?: string | null;
   label?: string;
-  ratio?: keyof typeof ratios;
+  ratio?: FrameRatio;
   sizes?: string;
   eager?: boolean;
   playable?: boolean;
@@ -46,15 +49,21 @@ export function SoftFrame({
   const isVideo = media?.mediaType === "video";
   const still = isVideo ? media?.posterPath ?? null : media?.filePath ?? null;
   const showPlayer = isVideo && playable && media !== null && media !== undefined;
+  const natural = ratio === "natural";
 
   return (
     <div className={cn("rounded-[28px] border border-d-line bg-d-sand p-2.5 md:p-3", className)}>
       <div
         className={cn(
           "relative isolate overflow-hidden rounded-[20px]",
-          ratios[ratio],
+          natural ? null : ratios[ratio],
           still ? "bg-d-ink" : "border border-d-line bg-white",
         )}
+        style={
+          natural && media?.width && media.height
+            ? { aspectRatio: `${media.width} / ${media.height}` }
+            : undefined
+        }
       >
         {isVideo && media ? (
           <AutoVideo

@@ -2,7 +2,7 @@
 
 Business technology studio website, portfolio, native enquiry system and private administration area.
 
-**Status:** Stage 16 complete — SEO, security and quality. Every public route carries a title, description, canonical, Open Graph object and generated share card (`/og`), plus Organization/WebSite JSON-LD and Article JSON-LD where an article exists; `sitemap.xml` and `robots.txt` ship; the CSP, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy and HSTS headers are verified on real responses with `npm run check:site`; axe-core reports zero violations across the public routes at 1440 and 360. Stage 17 is in progress: the runbook, the handover document, the production preflight and an end-to-end enquiry check exist; the deployment itself waits on a Vercel project, a production Neon branch and the domain (D16). Stage 14 motion numbers still hold: hero 2.3KB gzipped, motion system 44.0KB and Lenis 6.1KB in its own desktop-only chunk (`npm run check:bundle`).
+**Status:** Stage 18 complete and deployed — direction D on every public route, with the supplied covers and the founder portrait imported (18F). Each project carries its cover plus 2–4 more captures, two of them phone recordings; the homepage deck shows those covers, two of them as video; a case-study gallery frame keeps each capture's own aspect ratio. The production site is live at https://agamedia-21as.vercel.app. Still external: the domain (D16), the production Neon branch and a blob store for admin uploads (D109). The database still carries preview copy from `npm run db:demo`, so case-study prose is sample text until the real write-ups are supplied — the imagery is real, the words are not.
 
 ## Documentation
 

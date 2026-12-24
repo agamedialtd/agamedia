@@ -1,11 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
-import { projectHref, projects } from "@/content/projects";
+import { AutoVideo } from "@/components/media/auto-video";
+import { getPublishedProjects } from "@/content/repository";
+import type { PublishedProject } from "@/content/visibility";
 import { site } from "@/lib/site";
 
 /**
  * Direction D hero: one centred statement, two chip nouns, two buttons, then the
- * radial deck of the five completed projects. Content is visible without
- * JavaScript (D111); the deck is a static composition, not a scroll gate.
+ * radial deck of the completed projects. Content is visible without JavaScript
+ * (D111); the deck is a static composition, not a scroll gate.
+ *
+ * A deck card carries the project's own cover: a video cover plays muted and
+ * looping in place, a still cover renders as an image (D112, D114). A project
+ * with no published media keeps the typographic card rather than an empty shell.
  */
 
 const positions = [
@@ -16,41 +23,73 @@ const positions = [
   { x: 430, y: 70, rotate: 30 },
 ];
 
-function DeckCard({ name, index }: { name: string; index: number }) {
-  const tone = index === 2 ? "bg-d-ink text-white" : index % 2 === 0 ? "bg-[#e4e2dd] text-d-ink" : "bg-white text-d-ink";
+function DeckCard({ project }: { project: PublishedProject }) {
+  const cover = project.media[0] ?? null;
+  const isVideo = cover?.mediaType === "video";
 
   return (
     <div
-      className={`h-[210px] w-[320px] overflow-hidden rounded-2xl border border-black/10 shadow-[0_18px_40px_rgba(15,15,20,0.14)] ${tone}`}
+      className={`relative h-[210px] w-[320px] overflow-hidden rounded-2xl border border-black/10 shadow-[0_18px_40px_rgba(15,15,20,0.14)] ${cover ? "bg-d-ink" : "bg-[#e4e2dd]"}`}
     >
-      <div className="flex h-6 items-center gap-1.5 border-b border-current/10 px-3">
-        <span className="size-1.5 rounded-full bg-current opacity-30" />
-        <span className="size-1.5 rounded-full bg-current opacity-30" />
-        <span className="size-1.5 rounded-full bg-current opacity-30" />
-      </div>
-      <div className="flex h-[calc(100%-1.5rem)] flex-col justify-between p-3">
-        <div className="flex flex-1 flex-col gap-2">
-          <div className="h-2.5 w-1/3 rounded-full bg-current opacity-25" />
-          <div className="h-2.5 w-2/3 rounded-full bg-current opacity-15" />
-          <div className="mt-2 h-14 rounded-md bg-current opacity-10" />
-          <div className="flex gap-2">
-            <div className="h-8 flex-1 rounded-md bg-current opacity-10" />
-            <div className="h-8 flex-1 rounded-md bg-current opacity-10" />
+      {cover ? (
+        isVideo ? (
+          <AutoVideo media={cover} sizes="320px" className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <Image
+            src={cover.filePath}
+            alt={cover.altText}
+            width={cover.width}
+            height={cover.height}
+            sizes="320px"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )
+      ) : (
+        <div className="flex h-[calc(100%-1.5rem)] flex-col justify-between p-3 pt-9">
+          <div className="flex flex-1 flex-col gap-2">
+            <div className="h-2.5 w-1/3 rounded-full bg-d-ink/25" />
+            <div className="h-2.5 w-2/3 rounded-full bg-d-ink/15" />
+            <div className="mt-2 h-14 rounded-md bg-d-ink/10" />
+            <div className="flex gap-2">
+              <div className="h-8 flex-1 rounded-md bg-d-ink/10" />
+              <div className="h-8 flex-1 rounded-md bg-d-ink/10" />
+            </div>
           </div>
         </div>
-        <div className="flex items-center justify-between gap-3">
-          <span className="truncate font-mono text-[9px] tracking-[0.14em] uppercase opacity-70">{name}</span>
-          <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full bg-signal text-[10px] text-white">
-            ↗
-          </span>
-        </div>
+      )}
+
+      {isVideo ? (
+        <span className="absolute top-3 right-3 rounded-full bg-d-ink/85 px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] text-white uppercase">
+          Video
+        </span>
+      ) : null}
+
+      <div
+        className={`absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 px-3 py-2.5 ${
+          cover
+            ? "bg-[linear-gradient(to_top,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.5)_60%,rgba(0,0,0,0)_100%)]"
+            : ""
+        }`}
+      >
+        <span
+          className={`truncate font-mono text-[9px] tracking-[0.14em] uppercase ${cover ? "text-white/85" : "text-d-ink/70"}`}
+        >
+          {project.name}
+        </span>
+        <span
+          aria-hidden
+          className="flex size-5 shrink-0 items-center justify-center rounded-full bg-signal text-[10px] text-white"
+        >
+          ↗
+        </span>
       </div>
     </div>
   );
 }
 
-export function HomeHero() {
+export async function HomeHero() {
   const [first, second] = site.tagline.split(". ");
+  const projects = (await getPublishedProjects()).slice(0, positions.length);
 
   return (
     <>
@@ -84,27 +123,31 @@ export function HomeHero() {
       <div className="relative mx-auto mt-6 h-[440px] w-full max-w-[1200px] overflow-hidden md:h-[520px]">
         <div aria-hidden className="absolute top-[200px] left-1/2 size-[560px] -translate-x-1/2 rounded-full border border-dashed border-d-line" />
         <div aria-hidden className="absolute top-[290px] left-1/2 size-[300px] -translate-x-1/2 rounded-full border border-dashed border-d-line" />
-        {projects.map((project, index) => (
-          <Link
-            key={project.slug}
-            href={projectHref(project)}
-            className={
-              (index === 2
-                ? "absolute top-[180px] left-1/2 block"
-                : "absolute top-[180px] left-1/2 hidden md:block") +
-              " transition-transform duration-200 ease-brand hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-            }
-            style={{
-              transform: `translate(calc(-50% + ${positions[index].x}px), ${positions[index].y}px) rotate(${positions[index].rotate}deg)`,
-            }}
-          >
-            <DeckCard name={project.name} index={index} />
-          </Link>
-        ))}
+        {projects.map((project, index) => {
+          const slot = positions[index] ?? positions[2];
+          return (
+            <Link
+              key={project.slug}
+              href={`/work/${project.slug}`}
+              className={
+                (index === 2
+                  ? "absolute top-[180px] left-1/2 block"
+                  : "absolute top-[180px] left-1/2 hidden md:block") +
+                " transition-transform duration-200 ease-brand hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              }
+              style={{
+                transform: `translate(calc(-50% + ${slot.x}px), ${slot.y}px) rotate(${slot.rotate}deg)`,
+              }}
+            >
+              <DeckCard project={project} />
+            </Link>
+          );
+        })}
       </div>
 
       <p className="mx-auto mb-12 w-full max-w-[1200px] px-5 text-right font-mono text-[10px] tracking-[0.16em] text-signal uppercase md:px-8">
-        <span aria-hidden>↳ </span>Five completed projects
+        <span aria-hidden>↳ </span>
+        {projects.length} completed projects
       </p>
     </>
   );

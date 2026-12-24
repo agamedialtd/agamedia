@@ -1,6 +1,6 @@
 # AGA Media — handover
 
-**Written:** 22 Dec 2026 · **Build state:** stages 0–16 complete and committed; stage 17 (deploy and handover) is written but its external half — Vercel project, production Neon branch and domain — has not been executed. `docs/RUNBOOK.md` is the operating manual; this file is the map.
+**Written:** 22 Dec 2026, updated 24 Dec 2026 · **Build state:** stages 0–18 complete and committed. Stage 17's external half is partly executed: the site is deployed on Vercel (project `agamedia-21as`, https://agamedia-21as.vercel.app) with the development Neon branch behind it; the domain (D16), a production Neon branch and a blob store for admin uploads (D109) are still open. `docs/RUNBOOK.md` is the operating manual; this file is the map.
 
 ---
 

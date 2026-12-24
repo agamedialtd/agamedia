@@ -412,6 +412,10 @@ Deployed 24 Dec 2026 (18E): pushed `af31cbe` to `origin/main`, which the Vercel 
 
 Still external: the domain itself (D16), the production Neon branch, and the blob store that an admin upload needs (RUNBOOK item 7). `npm run check:prod` has not been run because no `.env.production.local` exists in the working copy.
 
+Verified 24 Dec 2026 (18F media intake): the founder portrait and a second round of project captures were supplied. `db:media:import --force` replaced the five covers and wrote 21 media rows from 25 files, so every project now carries its cover plus 2–4 more captures, including two phone recordings whose poster stills were extracted from the compressed files with `ffmpeg-static` (0.28MB and 0.79MB). `db:media` reports 25 files on disk, 25 asset rows, 21 project media rows, 0 orphans, 0 missing. The homepage deck now reads published projects and shows each cover, two of them as video (D122); a case-study gallery frame takes the capture's own shape (D123); the founder portrait is placed at `public/images/team/founder-portrait.png` (451x451) for the About page. On the production build: lint, typecheck and `next build` clean; 301 tests in 31 files; `check:bundle` motion 43.9KB gzip against the 120KB gate with Lenis 6.1KB in its own chunk, neither in the homepage's first paint; `check:site` 11 routes, 19 sitemap URLs and 19 links. In the browser: `/` and `/work/noc-voting-platform` at 1440 and 360 — 0 console errors, no horizontal overflow (1425 ≤ 1440, 345 ≤ 360), 5 deck cards all carrying media, gallery frames at the captures' own ratios (567x282 and 395x855 at 1440) and no element below 0.9 opacity under `prefers-reduced-motion`, where 0 videos render.
+
+Not verified: the founder section still hides because `founder = null` — name, role, story and experience are not supplied; `assets-inbox/work/rccg-rehoboth-centre/02-about-poster.png` has no video beside it, so the importer skipped it; the Lush Hairs cover is still the Christmas campaign (D114 note); and the case-study copy above the images is still preview text.
+
 ---
 
 
@@ -423,9 +427,9 @@ Several stages ship structure before content exists. The rule is: build the comp
 |---|---|---|
 | Logo (SVG + mark) | Stage 3 | Supplied 24 Dec 2026 as a PNG; exported by `npm run brand:export`, shipped in the pill, footer, drawer, admin header, icons and `/og` (D18) |
 | Five project write-ups | Stage 7 | Project pages stay `draft`, cards hidden |
-| Project imagery | Stage 7 | Typographic project card, never a stock mockup |
+| Project imagery | Stage 7 | Supplied 24 Dec 2026: a cover per project, 2–4 more captures each and two phone recordings, imported with `db:media:import` (18B, 18F) |
 | Testimonial text + permission | Stage 8 | Testimonial system hidden everywhere |
-| Founder photograph | Stage 10 | About page ships without a portrait, copy carries it |
+| Founder photograph | Stage 10 | Supplied 24 Dec 2026 at `public/images/team/founder-portrait.png`; the section still hides until name, role, story and experience exist (18F) |
 | Pricing figures | Stage 9 | Approach only, no numbers |
 | Three articles | Stage 10 | Insights absent from navigation and homepage |
 

@@ -201,16 +201,24 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
           <p className="text-center font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase">
             Visuals
           </p>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {gallery.map((item) => (
-              <SoftFrame
-                key={item.filePath}
-                media={item}
-                ratio="4/3"
-                sizes="(max-width: 768px) 100vw, 50vw"
-                playable
-              />
-            ))}
+          <div className="mt-10 grid gap-4 items-start md:grid-cols-2">
+            {gallery.map((item) => {
+              /* Every capture keeps its own shape. A 2:1 desktop screen cropped
+                 into 4:3 loses a third of its width; a phone screen cropped into
+                 4:3 loses the screen it is meant to show. Portrait shots are
+                 capped so they do not tower over the wide ones beside them. */
+              const portrait = (item.height ?? 0) > (item.width ?? 0);
+              return (
+                <SoftFrame
+                  key={item.filePath}
+                  media={item}
+                  ratio="natural"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  playable
+                  className={portrait ? "mx-auto w-full max-w-[420px]" : undefined}
+                />
+              );
+            })}
           </div>
         </section>
       ) : null}

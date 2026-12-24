@@ -60,7 +60,7 @@ Images with text baked in (screenshots) are welcome. Do not apply filters, borde
 - [ ] What you built, in plain language
 - [ ] Deliverables list
 - [ ] Any verified outcome (numbers only if you can evidence them)
-- [ ] 2 to 5 images: interface screens, before and after, or real photography
+- [x] 2 to 5 images: interface screens, before and after, or real photography — supplied 24 Dec 2026: one cover per project plus 2–4 more captures each, two of them phone recordings with poster stills (`npm run db:media:import`, 18F)
 
 **Testimonials**
 - [ ] Exact quote text, unedited
@@ -69,7 +69,7 @@ Images with text baked in (screenshots) are welcome. Do not apply filters, borde
 - [ ] Optional portrait
 
 **About**
-- [ ] Founder photograph
+- [x] Founder photograph — supplied 24 Dec 2026 as a 451x451 PNG, placed at `public/images/team/founder-portrait.png`; the About section still hides until the story, role and experience below are supplied
 - [ ] Short founder story in your own words
 - [ ] Years of relevant experience and in what
 - [ ] Company values, three to five
