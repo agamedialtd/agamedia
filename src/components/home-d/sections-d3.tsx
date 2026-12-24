@@ -4,7 +4,7 @@ export function HomeStudio() {
   return (
     <section className="mx-auto w-full max-w-[1280px] px-5 py-16 md:px-8 md:py-24">
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-        <h2 className="text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[1.08] font-medium tracking-[-0.02em] text-balance lg:col-span-6">
+        <h2 data-reveal="" className="text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[1.08] font-medium tracking-[-0.02em] text-balance lg:col-span-6">
           Technology should make the business easier to run, not harder to explain.
         </h2>
         <div className="lg:col-span-5 lg:col-start-8">
@@ -29,11 +29,11 @@ export function HomeStudio() {
 export function HomeCta() {
   return (
     <section className="mx-auto w-full max-w-[1280px] px-5 pb-16 md:px-8 md:pb-24">
-      <div className="rounded-[32px] bg-d-ink px-6 py-14 text-center text-white md:px-10 md:py-20">
+      <div data-reveal="" className="rounded-[32px] bg-signal px-6 py-14 text-center text-white md:px-10 md:py-20">
         <h2 className="mx-auto max-w-[18ch] text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.02] font-medium tracking-[-0.03em] text-balance">
           Let’s solve something important.
         </h2>
-        <p className="mx-auto mt-5 max-w-[48ch] text-[15px] leading-relaxed text-white/60">
+        <p className="mx-auto mt-5 max-w-[48ch] text-[15px] leading-relaxed text-white/85">
           Tell us what the business is trying to achieve, and what is currently in the way. We will
           tell you how we would approach it, and whether we are the right studio for it.
         </p>

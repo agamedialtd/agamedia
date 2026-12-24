@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 const controlClass =
-  "w-full rounded-xs border border-line bg-paper px-3 py-2.5 text-body text-ink placeholder:text-muted/70 transition-colors duration-150 ease-brand hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:bg-paper-2 disabled:text-muted";
+  "w-full rounded-xs border border-d-line bg-white px-3 py-2.5 text-body text-d-ink placeholder:text-d-muted/70 transition-colors duration-150 ease-brand hover:border-d-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:cursor-not-allowed disabled:bg-d-wash disabled:text-d-muted";
 
 /**
  * Exported so admin filter bars can build a plain server-rendered form without
@@ -28,7 +28,7 @@ function Hint({ id, hint, error }: { id: string; hint?: string; error?: string }
   return (
     <>
       {hint ? (
-        <p id={`${id}-hint`} className="text-small text-muted">
+        <p id={`${id}-hint`} className="text-small text-d-muted">
           {hint}
         </p>
       ) : null}
@@ -54,7 +54,7 @@ export function TextField({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label htmlFor={fieldId} className="text-small font-medium text-ink">
+      <label htmlFor={fieldId} className="text-small font-medium text-d-ink">
         {label}
       </label>
       <input
@@ -83,7 +83,7 @@ export function TextAreaField({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label htmlFor={fieldId} className="text-small font-medium text-ink">
+      <label htmlFor={fieldId} className="text-small font-medium text-d-ink">
         {label}
       </label>
       <textarea
@@ -113,7 +113,7 @@ export function SelectField({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label htmlFor={fieldId} className="text-small font-medium text-ink">
+      <label htmlFor={fieldId} className="text-small font-medium text-d-ink">
         {label}
       </label>
       <select
@@ -149,10 +149,10 @@ export function CheckboxField({
           type="checkbox"
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(fieldId, hint, error)}
-          className="mt-1 size-4 shrink-0 accent-ink"
+          className="mt-1 size-4 shrink-0 accent-signal"
           {...props}
         />
-        <label htmlFor={fieldId} className="text-small text-ink">
+        <label htmlFor={fieldId} className="text-small text-d-ink">
           {label}
         </label>
       </div>
@@ -195,24 +195,24 @@ export function RadioCardGroup({
       className={cn("flex flex-col gap-3", className)}
       aria-describedby={describedBy(groupId, hint, error)}
     >
-      <legend className="text-small font-medium text-ink">{legend}</legend>
+      <legend className="text-small font-medium text-d-ink">{legend}</legend>
       <div className="grid gap-2 sm:grid-cols-2">
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex cursor-pointer items-start gap-3 rounded-md border border-line bg-paper p-4 transition-colors duration-150 ease-brand hover:border-line-strong has-[:checked]:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink motion-reduce:transition-none"
+            className="flex cursor-pointer items-start gap-3 rounded-2xl border border-d-line bg-white p-4 transition-colors duration-150 ease-brand hover:border-d-ink/30 has-[:checked]:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal motion-reduce:transition-none"
           >
             <input
               type="radio"
               name={name}
               value={option.value}
               defaultChecked={defaultValue === option.value}
-              className="mt-1 size-4 shrink-0 accent-ink"
+              className="mt-1 size-4 shrink-0 accent-signal"
             />
             <span className="flex flex-col gap-1">
-              <span className="text-small font-medium text-ink">{option.label}</span>
+              <span className="text-small font-medium text-d-ink">{option.label}</span>
               {option.description ? (
-                <span className="text-small text-muted">{option.description}</span>
+                <span className="text-small text-d-muted">{option.description}</span>
               ) : null}
             </span>
           </label>

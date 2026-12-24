@@ -5,6 +5,7 @@ import { answerLabels } from "@/lib/enquiry-answers";
 import {
   activeBranches,
   engagementValues,
+  industryValues,
   needOptions,
   timelineValues,
   visibleBranchFields,
@@ -26,8 +27,8 @@ export function enquiryFieldId(field: string): string {
 
 function BranchPanel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-md border border-line bg-paper-2 p-4">
-      <p className="font-mono text-label uppercase text-muted">{title}</p>
+    <div className="rounded-2xl border border-d-line bg-d-wash p-4">
+      <p className="font-mono text-label uppercase text-d-muted">{title}</p>
       <div className="mt-4 grid gap-5">{children}</div>
     </div>
   );
@@ -103,15 +104,22 @@ export function BusinessStep({ draft, errors, update }: StepProps) {
           error={errors.businessLocation}
           onChange={(event) => update("businessLocation", event.target.value)}
         />
-        <TextField
+        <SelectField
           id={enquiryFieldId("industry")}
           name="industry"
           label="Industry or sector"
-          hint="Optional."
+          hint="Optional. Choose the closest fit."
           value={draft.industry}
           error={errors.industry}
           onChange={(event) => update("industry", event.target.value)}
-        />
+        >
+          <option value="">Choose the closest fit</option>
+          {industryValues.map((value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </SelectField>
       </div>
       <TextField
         id={enquiryFieldId("targetCustomer")}
@@ -192,23 +200,23 @@ export function NeedStep({ draft, errors, update, toggleNeed }: StepProps) {
         className="flex flex-col gap-3"
         aria-describedby={errors.needs ? `${enquiryFieldId("needs")}-error` : undefined}
       >
-        <legend className="text-small font-medium text-ink">What does the business need?</legend>
-        <p className="text-small text-muted">
+        <legend className="text-small font-medium text-d-ink">What does the business need?</legend>
+        <p className="text-small text-d-muted">
           Choose everything that applies. “I am not sure” is a valid answer.
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           {needOptions.map((option) => (
             <label
               key={option.value}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-line bg-paper p-3 transition-colors duration-150 ease-brand hover:border-line-strong has-[:checked]:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink motion-reduce:transition-none"
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-d-line bg-white p-3 transition-colors duration-150 ease-brand hover:border-d-ink/30 has-[:checked]:border-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal motion-reduce:transition-none"
             >
               <input
                 type="checkbox"
-                className="size-4 shrink-0 accent-ink"
+                className="size-4 shrink-0 accent-signal"
                 checked={draft.needs.includes(option.value)}
                 onChange={() => toggleNeed(option.value)}
               />
-              <span className="text-small text-ink">{option.label}</span>
+              <span className="text-small text-d-ink">{option.label}</span>
             </label>
           ))}
         </div>
@@ -337,7 +345,7 @@ export function NeedStep({ draft, errors, update, toggleNeed }: StepProps) {
         </BranchPanel>
       ) : null}
 
-      <p className="text-small text-muted">
+      <p className="text-small text-d-muted">
         Only the questions relevant to your selection appear.
       </p>
     </div>
@@ -489,7 +497,7 @@ export function ReviewStep({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-body text-muted">
+      <p className="text-body text-d-muted">
         Check the summary. Nothing is sent until you press “Send enquiry”, and you can edit any
         section first.
       </p>
@@ -497,7 +505,7 @@ export function ReviewStep({
       {sections.map((section) => {
         const rows = section.rows.filter(([, value]) => value.trim().length > 0);
         return (
-          <section key={section.title} className="border-t border-line pt-4">
+          <section key={section.title} className="border-t border-d-line pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-h3">{section.title}</h3>
               <Button
@@ -512,8 +520,8 @@ export function ReviewStep({
             <dl className="mt-3 grid gap-3 sm:grid-cols-2">
               {rows.map(([label, value]) => (
                 <div key={label} className="min-w-0">
-                  <dt className="font-mono text-label uppercase text-muted">{label}</dt>
-                  <dd className="mt-1 whitespace-pre-wrap break-words text-small text-ink">
+                  <dt className="font-mono text-label uppercase text-d-muted">{label}</dt>
+                  <dd className="mt-1 whitespace-pre-wrap break-words text-small text-d-ink">
                     {value}
                   </dd>
                 </div>

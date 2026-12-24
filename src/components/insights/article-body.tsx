@@ -7,7 +7,10 @@ function Inline({ segments }: { segments: InlineSegment[] }) {
     }
     if (segment.emphasis === "code") {
       return (
-        <code key={index} className="rounded-xs border border-line bg-paper-2 px-1.5 py-0.5 font-mono text-small">
+        <code
+          key={index}
+          className="rounded-xs border border-d-line bg-white px-1.5 py-0.5 font-mono text-[13px]"
+        >
           {segment.text}
         </code>
       );
@@ -26,11 +29,14 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
       {blocks.map((block, index) => {
         if (block.type === "heading") {
           return block.level === 2 ? (
-            <h2 key={index} className="mt-8 text-h3">
+            <h2
+              key={index}
+              className="mt-10 text-[clamp(1.4rem,2.4vw,1.8rem)] leading-[1.15] font-medium tracking-[-0.02em] text-balance"
+            >
               <Inline segments={block.segments} />
             </h2>
           ) : (
-            <h3 key={index} className="mt-6 text-body font-medium">
+            <h3 key={index} className="mt-6 text-[16px] leading-snug font-medium">
               <Inline segments={block.segments} />
             </h3>
           );
@@ -38,7 +44,7 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
 
         if (block.type === "list") {
           const items = block.items.map((item, itemIndex) => (
-            <li key={itemIndex} className="text-body-lg text-muted">
+            <li key={itemIndex} className="text-[16px] leading-relaxed text-d-muted">
               <Inline segments={item} />
             </li>
           ));
@@ -55,7 +61,7 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
         }
 
         return (
-          <p key={index} className="max-w-2xl text-body-lg text-muted">
+          <p key={index} className="max-w-[68ch] text-[16px] leading-relaxed text-d-muted">
             <Inline segments={block.segments} />
           </p>
         );

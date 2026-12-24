@@ -385,12 +385,28 @@ Scope: token layer · shell (pill nav, footer wordmark) · every public page · 
 
 Acceptance
 - [x] 18A — direction recorded, D tokens added, pill-nav shell and homepage rebuilt, section content visible without scrolling.
-- [ ] 18B — work index and case-study template.
-- [ ] 18C — solutions index and four category pages, about, insights index and article.
-- [ ] 18D — start-a-project and assessment.
-- [ ] 18E — axe, overflow, reduced motion, `check:site`, build and deploy.
+- [x] 18B — work index and case-study template.
+- [x] 18C — solutions index and four category pages, about, insights index and article.
+- [x] 18D — start-a-project and assessment.
+- [x] 18E — axe, overflow, reduced motion, `check:site`, build and deploy.
 
-Verified 23 Dec 2026 (18A): homepage at 360 and 1440 — no horizontal overflow, no section below 0.9 opacity, axe 0 violations; lint, typecheck and build clean. The homepage now shows the pill nav, the radial deck of the five completed projects, the four solution cards, the completed-project rows, the quote (when a testimonial is published), the approach rows, the studio statement, the insights (once three articles exist) and the CTA. Not yet converted: work, case study, solutions, about, insights, start, assessment — they keep their Stage 4 layouts under the new shell until 18B–18D.
+Verified 23 Dec 2026 (18A): homepage at 360 and 1440 — no horizontal overflow, no section below 0.9 opacity, axe 0 violations; lint, typecheck and build clean. The homepage now shows the pill nav, the radial deck of the five completed projects, the four solution cards, the completed-project rows, the quote (when a testimonial is published), the approach rows, the studio statement, the insights (once three articles exist) and the CTA. Not yet converted: solutions, about, insights, start, assessment — they keep their Stage 4 layouts under the new shell until 18C–18D.
+
+Verified 23 Dec 2026 (18B): lint, typecheck, 292 tests in 32 files and `next build` clean; `check:site` passed 11 public routes, 19 sitemap URLs and 19 internal links against the production build; `/work` and `/work/noc-voting-platform` at 1440 and 360 — no horizontal overflow (1425 ≤ 1440, 345 ≤ 360), 0 console errors, axe 0 violations on both widths, focus ring visible on the filter pills, and no element below 0.9 opacity under `prefers-reduced-motion`. The index now reads as pills, a published count and a two-column card grid; the case study as a centred title, a facts card, an editorial body, scope, outcomes, quote, next project and the D CTA panel. The five projects on `/work` are the sample records written by `npm run db:demo` (D56) — the development database is in preview state, so the grid renders cards, not frames: no project imagery exists in `public/`, and the frame path waits on real screenshots (D112).
+
+Not verified: the empty-state branch of `/work` against a seeded database, a gallery beyond the cover image, and any published record that carries verified outcomes, a testimonial and related work at once. The `.playwright-mcp` captures are local artefacts, not committed.
+
+Verified 23 Dec 2026 (18B cover intake): the five supplied covers are imported with `npm run db:media:import` — three PNG/JPEG stills and two MP4 screen recordings with poster stills (`project_media.poster_path`, migration 0005, D114). `db:media` reports 7 files on disk, 7 asset rows, 5 project media rows, 7 referenced, 0 orphans, 0 missing. On the production build: `/work` renders 5 cards, 5 stills and 2 "Video" chips; `/work/noc-voting-platform` and `/work/rccg-rehoboth-centre` play in place with native controls, no autoplay, and advanced 0.5s and 0.6s respectively during the check; `/work/goshbeth` shows its still at 1075x605; 33 test files and 311 tests pass; `check:site` passes 11 routes, 19 sitemap URLs and 19 links; axe reports 0 violations at 1440 and 360; no horizontal overflow at 360 (345 <= 360).
+
+Four intake facts worth keeping: `okoiya/01-cover.png` is a JPEG whose name says `.png` — the importer trusts the bytes, stores it as `.jpg` and prints the rename; the two MP4s are 9.13MB and 8.52MB at 1898x940 and 1894x940, so a 16:9 frame crops about 11% of their width; the NOC poster (taken at 0.25s) still shows the recording's mouse pointer; the Lush Hairs still is a Christmas campaign and will date. The posters were extracted from the files themselves with Chromium (seek, capture) because no encoder is installed.
+
+Verified 24 Dec 2026 (18B visual pass): canvas set to white with `d-wash` bands and `d-surface` cards, blue promoted to primary buttons, the active filter, both CTA panels, focus rings, bullets and hover borders (D116); scroll reveals, card hover lift, image zoom and the wordmark parallax are on every D page, with reveals driven by scroll-driven CSS and never fading (D117); video covers compressed from 9.13MB and 8.52MB to 0.91MB and 0.24MB and now autoplay muted, looped and in view only (D115); the enquiry's sector is a fifteen-option dropdown validated server-side (D118). On the production build: axe 0 violations on `/`, `/work`, `/work/noc-voting-platform` and `/start-a-project` at 1440 and 360; no horizontal overflow (345 <= 360); 0 console errors after replacing the JS reveal (the GSAP and observer versions both logged a hydration mismatch on `/work`); both covers play in the index and the case study; 33 test files and 313 tests pass; `check:site` passes 11 routes, 19 sitemap URLs and 19 links.
+
+Not verified: reveal motion in Firefox and Safari (both without `animation-timeline` today, so they show the final position), autoplay on a real phone, and the form's new sector list against a real submission.
+
+Verified 24 Dec 2026 (18C–18E): the last four public routes are direction D — the solutions index and its four category pages, about, the insights index and article (with the article body restyled, D120), and the assessment. The WebGL hero is retired (D119), so `src/components/home/`, `lib/motion/lattice.ts`, `mat4.ts` and `pulse.ts` are gone and `check:bundle` now gates the motion chunk. On the production build: lint, typecheck and `next build` clean; **301 tests pass in 31 files** (12 fewer, because the lattice and matrix tests covered the deleted hero); `check:bundle` passes — motion 43.9KB gzip against a 120KB gate, Lenis 6.1KB in its own chunk, neither referenced by the prerendered homepage; `check:site` passes 11 routes, 19 sitemap URLs and 19 links; axe reports **0 violations** on `/solutions`, `/solutions/market-entry`, `/about`, `/insights`, `/start-a-project` and `/assessment` at 1440 and 360, with 0 horizontal overflow and 0 console errors at both widths; under `prefers-reduced-motion: reduce` no element renders below 0.9 opacity.
+
+Not verified: the assessment's full answer path in a browser (its 25 tests cover every combination), and the article template against a published record — the development database is in preview state, so `/insights` shows its empty state.
 
 ---
 
@@ -401,7 +417,7 @@ Several stages ship structure before content exists. The rule is: build the comp
 
 | Content | Needed by | If missing |
 |---|---|---|
-| Logo (SVG + mark) | Stage 3 | Typographic wordmark used instead |
+| Logo (SVG + mark) | Stage 3 | Supplied 24 Dec 2026 as a PNG; exported by `npm run brand:export`, shipped in the pill, footer, drawer, admin header, icons and `/og` (D18) |
 | Five project write-ups | Stage 7 | Project pages stay `draft`, cards hidden |
 | Project imagery | Stage 7 | Typographic project card, never a stock mockup |
 | Testimonial text + permission | Stage 8 | Testimonial system hidden everywhere |

@@ -211,12 +211,12 @@ export function DiscoveryForm() {
 
         <div>
           <div className="flex items-center justify-between gap-4">
-            <p className="font-mono text-label uppercase text-muted" aria-live="polite">
+            <p className="font-mono text-label uppercase text-d-muted" aria-live="polite">
               {isReview
                 ? "Review"
                 : `Step ${step + 1} of ${enquirySteps.length} · ${enquirySteps[step].title}`}
             </p>
-            <p className="font-mono text-label uppercase text-muted">{Math.round(progress * 100)}%</p>
+            <p className="font-mono text-label uppercase text-d-muted">{Math.round(progress * 100)}%</p>
           </div>
           <div
             role="progressbar"
@@ -224,10 +224,10 @@ export function DiscoveryForm() {
             aria-valuemin={1}
             aria-valuemax={reviewStepIndex + 1}
             aria-valuenow={step + 1}
-            className="mt-2 h-0.5 w-full overflow-hidden bg-line"
+            className="mt-2 h-0.5 w-full overflow-hidden bg-d-line"
           >
             <div
-              className="h-full origin-left bg-ink transition-transform duration-300 ease-brand motion-reduce:transition-none"
+              className="h-full origin-left bg-signal transition-transform duration-300 ease-brand motion-reduce:transition-none"
               style={{ transform: `scaleX(${progress})` }}
             />
           </div>
@@ -239,8 +239,8 @@ export function DiscoveryForm() {
           aria-live="assertive"
           aria-atomic="true"
           className={cn(
-            "rounded-md border p-4",
-            errorEntries.length > 0 ? "border-danger/40 bg-paper-2" : "sr-only",
+            "rounded-2xl border p-4",
+            errorEntries.length > 0 ? "border-danger/40 bg-d-wash" : "sr-only",
           )}
         >
           {errorEntries.length > 0 ? (
@@ -281,7 +281,7 @@ export function DiscoveryForm() {
             <h2 ref={headingRef} tabIndex={-1} className="text-h2 outline-none">
               {isReview ? "Review and send" : enquirySteps[step].title}
             </h2>
-            <p className="mt-2 text-body text-muted">{stepIntros[step]}</p>
+            <p className="mt-2 text-body text-d-muted">{stepIntros[step]}</p>
           </div>
           {stepBody}
         </div>
@@ -291,7 +291,7 @@ export function DiscoveryForm() {
           <p
             role="status"
             aria-live="polite"
-            className="rounded-md border border-line bg-paper-2 p-4 text-small text-ink"
+            className="rounded-2xl border border-d-line bg-d-wash p-4 text-small text-d-ink"
           >
             Too many submissions from this connection. Please wait a minute and try again. Your
             answers are still here.
@@ -302,7 +302,7 @@ export function DiscoveryForm() {
           <p
             role="status"
             aria-live="polite"
-            className="rounded-md border border-line bg-paper-2 p-4 text-small text-ink"
+            className="rounded-2xl border border-d-line bg-d-wash p-4 text-small text-d-ink"
           >
             Something went wrong and the enquiry was not sent. Your answers are still here; try
             again in a moment.
@@ -311,13 +311,13 @@ export function DiscoveryForm() {
 
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
           {step === 0 ? (
-            <ButtonLink href="/" variant="secondary" className="w-full sm:w-auto">
+            <ButtonLink href="/" variant="quiet" className="w-full sm:w-auto">
               Back
             </ButtonLink>
           ) : (
             <Button
               type="button"
-              variant="secondary"
+              variant="quiet"
               className="w-full sm:w-auto"
               onClick={goBack}
             >
@@ -325,17 +325,17 @@ export function DiscoveryForm() {
             </Button>
           )}
           {isReview ? (
-            <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
+            <Button type="submit" variant="signal" className="w-full sm:w-auto" disabled={pending}>
               {pending ? "Sending…" : "Send enquiry"}
             </Button>
           ) : (
-            <Button type="button" className="w-full sm:w-auto" onClick={goNext}>
+            <Button type="button" variant="signal" className="w-full sm:w-auto" onClick={goNext}>
               Continue
             </Button>
           )}
         </div>
 
-        <p className="text-small text-muted">
+        <p className="text-small text-d-muted">
           Your answers are stored privately and are not shown to any other visitor. We do not add
           you to a mailing list.
         </p>
@@ -349,23 +349,23 @@ function Confirmation({ reference }: { reference: string }) {
     <div className="form-step-in flex flex-col gap-4" role="status" aria-live="polite">
       <p className="font-mono text-label uppercase text-success">Enquiry received</p>
       <h2 className="text-h2">Thank you — your enquiry is with us.</h2>
-      <p className="text-body text-muted">
+      <p className="text-body text-d-muted">
         We will review what you shared and reply with a clear next step.
       </p>
 
-      <div className="mt-2 rounded-md border border-line bg-paper-2 p-4">
-        <p className="font-mono text-label uppercase text-muted">Your reference</p>
+      <div className="mt-2 rounded-2xl border border-d-line bg-d-wash p-4">
+        <p className="font-mono text-label uppercase text-d-muted">Your reference</p>
         <p className="mt-2 font-mono text-h3">{reference}</p>
-        <p className="mt-2 text-small text-muted">
+        <p className="mt-2 text-small text-d-muted">
           Keep this reference. It identifies your enquiry if you contact us again.
         </p>
       </div>
 
       <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-        <ButtonLink href="/" className="w-full sm:w-auto">
+        <ButtonLink href="/" variant="signal" className="w-full sm:w-auto">
           Back to home
         </ButtonLink>
-        <ButtonLink href="/work" variant="secondary" className="w-full sm:w-auto">
+        <ButtonLink href="/work" variant="quiet" className="w-full sm:w-auto">
           See the work
         </ButtonLink>
       </div>

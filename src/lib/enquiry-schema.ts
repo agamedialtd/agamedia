@@ -48,6 +48,32 @@ export const needOptions: Array<{ value: NeedValue; label: string }> = [
   { value: "not-sure", label: "I am not sure what I need" },
 ];
 
+/**
+ * Sectors offered as a dropdown on step two. Curated rather than free text so
+ * enquiries are comparable, and drawn from the site's own vocabulary: every
+ * published project industry is in this list. "Something else" keeps the door
+ * open without an eighteen-option wall.
+ */
+export const industryValues = [
+  "Retail and e-commerce",
+  "Fashion, beauty and personal care",
+  "Professional membership or association",
+  "Faith organisation or church",
+  "Agriculture, energy or sustainability",
+  "Hospitality, events and weddings",
+  "Health and wellness",
+  "Education and training",
+  "Property, construction and interiors",
+  "Logistics, manufacturing and supply",
+  "Professional services (legal, finance, consulting)",
+  "Technology and software",
+  "Creative, media and marketing",
+  "Public sector or NGO",
+  "Something else",
+] as const;
+
+export type IndustryValue = (typeof industryValues)[number];
+
 export const timelineValues = [
   "As soon as possible",
   "Within 1–3 months",
@@ -193,7 +219,11 @@ export const enquirySchema = z
     businessName: requiredText(160, "Enter the business name"),
     businessDescription: optionalText(1000),
     businessLocation: optionalText(160),
-    industry: optionalText(120),
+    industry: z.preprocess((value) => {
+      if (typeof value !== "string") return undefined;
+      const trimmed = value.trim();
+      return trimmed === "" ? undefined : trimmed;
+    }, z.enum(industryValues, { error: "Choose the closest fit" }).optional()),
     targetCustomer: optionalText(500),
 
     howFound: optionalText(500),

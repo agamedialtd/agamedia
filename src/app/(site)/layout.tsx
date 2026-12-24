@@ -23,7 +23,11 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <StructuredData data={siteSchema()} />
       <SkipLink />
       <SiteHeader />
-      <main id={mainContentId} tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
+      <main
+        id={mainContentId}
+        tabIndex={-1}
+        className="flex flex-1 flex-col bg-d-paper focus:outline-none"
+      >
         {children}
       </main>
       <SiteFooter />

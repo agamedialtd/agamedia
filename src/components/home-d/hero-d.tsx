@@ -54,7 +54,7 @@ export function HomeHero() {
 
   return (
     <>
-      <section className="mx-auto w-full max-w-[1280px] px-5 pt-24 text-center md:px-8 md:pt-28">
+      <section data-reveal="" className="mx-auto w-full max-w-[1280px] px-5 pt-24 text-center md:px-8 md:pt-28">
         <h1 className="mx-auto max-w-[15ch] text-d-display text-balance">
           {first}.
           <span aria-hidden className="mx-2 inline-block text-signal">✳</span>
@@ -72,10 +72,10 @@ export function HomeHero() {
           they need to compete, operate and grow.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/start-a-project" className="rounded-full bg-d-ink px-6 py-3 text-[13px] font-medium text-white">
+          <Link href="/start-a-project" className="rounded-full bg-signal px-6 py-3 text-[13px] font-medium text-white transition-colors hover:bg-signal-ink">
             Start a project
           </Link>
-          <Link href="/work" className="rounded-full border border-d-line bg-white px-6 py-3 text-[13px] font-medium">
+          <Link href="/work" className="rounded-full border border-d-line bg-white px-6 py-3 text-[13px] font-medium transition-colors hover:border-signal hover:text-signal">
             Explore our work <span aria-hidden>→</span>
           </Link>
         </div>
@@ -89,9 +89,10 @@ export function HomeHero() {
             key={project.slug}
             href={projectHref(project)}
             className={
-              index === 2
+              (index === 2
                 ? "absolute top-[180px] left-1/2 block"
-                : "absolute top-[180px] left-1/2 hidden md:block"
+                : "absolute top-[180px] left-1/2 hidden md:block") +
+              " transition-transform duration-200 ease-brand hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             }
             style={{
               transform: `translate(calc(-50% + ${positions[index].x}px), ${positions[index].y}px) rotate(${positions[index].rotate}deg)`,

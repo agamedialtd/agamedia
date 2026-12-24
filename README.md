@@ -78,6 +78,8 @@ Images are validated on the server — PNG, JPEG or WebP, up to 5MB, with the si
 
 ```
 npm run db:media   # read-only: files on disk, asset rows, orphan files, missing files
+npm run db:media:import   # assets-inbox/work/<slug>/ -> public/uploads + media rows (--dry, --force)
+
 ```
 
 `db:media` exits non-zero when a file has no row or a row has no file.

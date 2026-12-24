@@ -20,9 +20,10 @@
   --color-success: #1e6b3a;
 
   /* Direction D (Stage 18) — see docs/DESIGN_DIRECTION_V2.md */
-  --color-d-paper: #f3f2ef;
-  --color-d-surface: #ffffff;
-  --color-d-sand: #e9e7e2;
+  --color-d-paper: #ffffff;
+  --color-d-surface: #fbfaf8;
+  --color-d-wash: #f6f5f2;
+  --color-d-sand: #eceae5;
   --color-d-ink: #101114;
   --color-d-muted: #5d5f66;
   --color-d-line: rgba(16, 17, 20, 0.12);
@@ -111,7 +112,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-signal);
     outline-offset: 2px;
   }
 
@@ -149,9 +150,44 @@
    every element is simply in its final state. The reduced-motion block is
    the CSS backstop if the visitor changes the setting mid-session.
 ------------------------------------------------------------------ */
-[data-motion="on"] [data-reveal] {
-  opacity: 0;
-  transform: translateY(24px);
+/* Reveals move, they never fade. A fade puts text at low contrast for the
+   length of the animation — unreadable to a screenshot, a crawler or an audit —
+   so the element is always fully opaque and only its position animates (D111).
+
+   The animation is scroll-driven CSS, not JavaScript: an observer writing an
+   attribute onto markup React is still hydrating logs a hydration mismatch, and
+   a library writing inline styles does the same. Where `animation-timeline` is
+   unsupported the element simply has no transform, so the content is complete
+   without motion rather than incomplete without it. */
+@supports (animation-timeline: view()) {
+  [data-motion="on"] [data-reveal] {
+    animation: reveal-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 6% cover 30%;
+  }
+
+  /* A short stagger for items that arrive as a set. */
+  [data-motion="on"] [data-reveal-group] > [data-reveal]:nth-child(2) {
+    animation-range: entry 9% cover 34%;
+  }
+  [data-motion="on"] [data-reveal-group] > [data-reveal]:nth-child(3) {
+    animation-range: entry 12% cover 38%;
+  }
+  [data-motion="on"] [data-reveal-group] > [data-reveal]:nth-child(4) {
+    animation-range: entry 15% cover 42%;
+  }
+  [data-motion="on"] [data-reveal-group] > [data-reveal]:nth-child(n + 5) {
+    animation-range: entry 18% cover 46%;
+  }
+}
+
+@keyframes reveal-rise {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: none;
+  }
 }
 
 [data-motion="on"] [data-rule] {

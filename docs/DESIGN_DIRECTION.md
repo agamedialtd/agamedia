@@ -255,8 +255,8 @@ The hero always renders its static poster first; the 3D layer fades in over it a
 
 | Decision | Blocked by | Default if unresolved |
 |---|---|---|
-| Logo lockup and placement | logo file not supplied | typographic `AGA` wordmark in Instrument Sans 600, `MEDIA` in mono label |
+| Logo lockup and placement | supplied 24 Dec 2026 | the exported lockup in the pill (light), the footer, the drawer, the admin header, the icons and `/og` (D18) |
 | Hero 3D subject | portfolio imagery not supplied | abstract structural lattice (shipped as WebGL2, D97), replaced once real screens exist |
-| Footer wordmark | none | cropped `AGAMEDIA` in ink at 18.8vw, vertical crop only (D31) |
+| Footer sign-off | none | the lockup in ink at 420px, centred, replacing the cropped `AGAMEDIA` type (D31, D18) |
 | Accent panel per page | none | hero diagram tick marks and one CTA surface |
 | Photography tone | founder and project imagery not supplied | paper-toned frames, no stock photography |

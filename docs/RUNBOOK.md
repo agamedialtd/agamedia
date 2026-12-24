@@ -240,7 +240,8 @@ The enquiry form fails closed: a database error shows the visitor the retry mess
 3. **Analytics is unverified.** The component renders only when `VERCEL=1`; confirm data appears in the Vercel dashboard after the first production visit.
 4. **Lighthouse has not been run.** No score exists for any route; Stage 16 recorded that limitation.
 5. **WAF rules are not configured.** The in-process limiters are the application floor; add the Vercel firewall rules in section 6.
-6. **Domain, founder photograph and logo are still pending** (D16, D17, D18). The site ships with the typographic wordmark and no portrait by design.
+6. **Domain and the founder photograph are still pending** (D16, D17). The logo is supplied (D18) and exported with `npm run brand:export`; the site ships without a portrait by design.
+7. **Production has no blob store.** Uploads are written to `public/uploads/`, which is git-ignored; the seven imported project files are force-added so a deploy serves them (D121). An admin upload in production will not persist until a blob driver replaces the filesystem one.
 
 ---
 

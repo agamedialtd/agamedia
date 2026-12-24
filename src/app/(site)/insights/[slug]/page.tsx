@@ -1,24 +1,23 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/insights/article-body";
-import { ArrowLink } from "@/components/ui/arrow-link";
-import { ButtonLink } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
-import { Section, SectionLabel } from "@/components/ui/section";
-import { Tag } from "@/components/ui/tag";
+import { StructuredData } from "@/components/seo/structured-data";
 import { parseArticleContent } from "@/content/article-content";
 import { getPublishedArticleBySlug } from "@/content/repository";
-import { pageMetadata } from "@/lib/metadata";
 import { formatPublishedDate } from "@/lib/dates";
+import { pageMetadata } from "@/lib/metadata";
 import { articleSchema } from "@/lib/structured-data";
-import { StructuredData } from "@/components/seo/structured-data";
 
 /**
  * Article gate. A draft, archived, scheduled or missing slug answers 404 before
  * the response starts, exactly like a case study (D48, D66). Content is rendered
- * through the allowlist in `article-content.ts`, never as HTML.
+ * through the allowlist in `article-content.ts`, never as HTML. Direction D
+ * since Stage 18C.
  */
 export const instant = false;
+
+const kicker = "font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase";
 
 export async function generateMetadata({
   params,
@@ -52,52 +51,63 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
     <>
       <StructuredData data={articleSchema(article)} />
 
-      <Section tone="paper" size="hero">
-        <Container>
-          <SectionLabel index="05">Insights</SectionLabel>
+      <section className="mx-auto w-full max-w-[1280px] px-5 pt-24 pb-14 md:px-8 md:pt-28 md:pb-20">
+        <p className={`text-center ${kicker}`}>Insights</p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-            {article.category ? <Tag>{article.category}</Tag> : null}
-            <p className="font-mono text-label uppercase text-muted">
-              {formatPublishedDate(article.publishedAt)}
-            </p>
-          </div>
-
-          <h1 className="mt-6 max-w-3xl text-h1">{article.title}</h1>
-          {article.excerpt ? (
-            <p className="mt-6 max-w-xl text-body-lg text-muted">{article.excerpt}</p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          {article.category ? (
+            <span className="rounded-full border border-d-line bg-white px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] text-d-muted uppercase">
+              {article.category}
+            </span>
           ) : null}
-          <div className="mt-8">
-            <ArrowLink href="/insights">All insights</ArrowLink>
-          </div>
-        </Container>
-      </Section>
+          <p className="font-mono text-[10px] tracking-[0.16em] text-d-muted uppercase">
+            {formatPublishedDate(article.publishedAt)}
+          </p>
+        </div>
+
+        <h1
+          data-reveal=""
+          className="mx-auto mt-6 max-w-[24ch] text-center text-[clamp(2rem,4.6vw,3.6rem)] leading-[1.03] font-medium tracking-[-0.03em] text-balance"
+        >
+          {article.title}
+        </h1>
+        {article.excerpt ? (
+          <p className="mx-auto mt-6 max-w-[54ch] text-center text-[15px] leading-relaxed text-d-muted">
+            {article.excerpt}
+          </p>
+        ) : null}
+        <p className="mt-8 text-center">
+          <Link href="/insights" className="border-b border-d-ink/30 pb-1 text-[13px] font-medium">
+            All insights <span aria-hidden>→</span>
+          </Link>
+        </p>
+      </section>
 
       {blocks.length > 0 ? (
-        <Section tone="alt">
-          <Container>
+        <section className="border-y border-d-line bg-d-wash">
+          <div className="mx-auto w-full max-w-[760px] px-5 py-16 md:px-8 md:py-20">
             <ArticleBody blocks={blocks} />
-          </Container>
-        </Section>
+          </div>
+        </section>
       ) : null}
 
-      <Section tone="ink">
-        <Container>
-          <SectionLabel tone="ink">Next</SectionLabel>
-          <h2 className="mt-8 max-w-2xl text-h2 text-paper">
+      <section className="mx-auto w-full max-w-[1280px] px-5 py-16 md:px-8 md:py-24">
+        <div className="rounded-[32px] bg-signal px-6 py-14 text-center text-white md:px-10 md:py-20">
+          <h2 className="mx-auto max-w-[26ch] text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.02] font-medium tracking-[-0.03em] text-balance">
             Something in this applies to your business?
           </h2>
-          <p className="mt-6 max-w-xl text-body text-paper/70">
-            Start with the situation rather than the article. We will tell you what we would do, and
-            what we would not.
+          <p className="mx-auto mt-5 max-w-[48ch] text-[15px] leading-relaxed text-white/85">
+            Start with the situation rather than the article. We will tell you what we would do,
+            and what we would not.
           </p>
-          <div className="mt-8">
-            <ButtonLink href="/start-a-project" variant="inverse">
-              Start a project
-            </ButtonLink>
-          </div>
-        </Container>
-      </Section>
+          <Link
+            href="/start-a-project"
+            className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-[13px] font-medium text-d-ink"
+          >
+            Start a project <span aria-hidden className="ml-1">→</span>
+          </Link>
+        </div>
+      </section>
     </>
   );
 }

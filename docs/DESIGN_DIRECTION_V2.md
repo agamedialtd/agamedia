@@ -21,13 +21,14 @@ Two rules keep it honest: **AGA's blue is the only accent**, and **no frame ship
 
 | Token | Value | Use |
 |---|---|---|
-| `d-paper` | `#f3f2ef` | page surface |
-| `d-surface` | `#ffffff` | cards on paper |
-| `d-sand` | `#e9e7e2` | soft frame around media |
-| `d-ink` | `#101114` | text, pill nav, buttons |
+| `d-paper` | `#ffffff` | page surface |
+| `d-surface` | `#fbfaf8` | cards on paper |
+| `d-wash` | `#f6f5f2` | banded sections |
+| `d-sand` | `#eceae5` | soft frame around media |
+| `d-ink` | `#101114` | text, pill nav |
 | `d-muted` | `#5d5f66` | secondary copy |
 | `d-line` | `rgba(16,17,20,0.12)` | hairlines, card borders |
-| `signal` | `#2337ff` | the one accent: links, active dot, arrows |
+| `signal` | `#2337ff` | the one accent: links, primary buttons, active filter, CTA panels, focus rings, bullets, arrows |
 | `d-display` | `clamp(2.75rem, 7.2vw, 6.4rem)` / 0.95 / −0.04em / 500 | hero and section statements |
 | Frame radius | 28px outer, 20px inner | product frames |
 | Card radius | 16px | cards, deck frames |
@@ -45,7 +46,7 @@ Spacing: 5/6 px gutters on mobile, 8 on desktop; sections 64–96px apart; the p
 - **Soft frame** — sand-coloured rounded shell holding one 16:9 product shot with metadata and title over the image.
 - **Cards** — white, 16px radius, hairline border, mono meta above the title, blue text link below.
 - **Rows** — solutions accordion and approach steps stay as rows, but with the D spacing and the blue arrow.
-- **Footer** — CTA line, three link columns, then the cropped `AGAMEDIA` wordmark bleeding off both edges.
+- **Footer** — CTA line, three link columns, then the supplied lockup (ink, 420px, centred) as the sign-off (D18).
 
 ## 4. Rules
 
@@ -53,7 +54,7 @@ Spacing: 5/6 px gutters on mobile, 8 on desktop; sections 64–96px apart; the p
 2. **One accent.** Blue only, never as body copy.
 3. **No fake imagery.** A frame without a real screenshot shows a labelled skeleton, never a stock or generated project shot.
 4. **No invented facts.** Numbers, clients, outcomes and testimonials stay unpublished until verified.
-5. **Motion** — transform/opacity, ≤300ms, one reduced-motion branch. The deck does not auto-spin; hover lifts a card 4px.
+5. **Motion** — transform/opacity, ≤300ms, one reduced-motion branch. The deck does not auto-spin; hover lifts a card 4px. Reveals are scroll-driven CSS and never fade (D117).
 6. **Sections hide themselves** when their content is missing (D6), as before.
 7. **Contrast** — body text on paper ≥ 4.5:1; the blue is used for links and display accents.
 

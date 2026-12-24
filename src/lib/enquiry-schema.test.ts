@@ -3,6 +3,7 @@ import {
   emptyEnquiryDraft,
   enquirySchema,
   firstErrorStep,
+  industryValues,
   validateEnquiry,
   validateEnquiryStep,
   type EnquiryDraft,
@@ -24,6 +25,18 @@ function draft(overrides: Partial<EnquiryDraft> = {}): EnquiryDraft {
 }
 
 describe("enquirySchema", () => {
+  it("accepts the sectors offered in the dropdown and the empty answer", () => {
+    for (const industry of industryValues) {
+      const result = enquirySchema.safeParse(draft({ industry }));
+      expect(result.success, industry).toBe(true);
+    }
+    expect(enquirySchema.safeParse(draft({ industry: "" })).success).toBe(true);
+  });
+
+  it("refuses a sector that is not in the list, so the server never trusts the client", () => {
+    const result = enquirySchema.safeParse(draft({ industry: "Something invented" }));
+    expect(result.success).toBe(false);
+  });
   it("accepts the smallest valid enquiry without budget or branch answers", () => {
     const result = enquirySchema.safeParse(draft());
     expect(result.success).toBe(true);
