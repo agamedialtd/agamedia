@@ -43,13 +43,16 @@ export const aboutBlocks: AboutBlock[] = [
 ];
 
 /**
- * Awaiting content (ASSETS.md): a short founder story in their own words, a
- * genuine photograph, years of relevant experience, and the company values.
- * The sections hide until each exists rather than rendering an empty shell.
+ * The founder's own words and photograph, supplied 24 Dec 2026 (ASSETS.md).
+ * Every line below is the founder's text; nothing is added, reordered into a
+ * claim or dressed up with a number that was not given. `values` stays empty
+ * until a list is supplied, and the section hides whatever is still missing.
  */
 export type Founder = {
   name: string;
   role: string;
+  /** One line under the role, in the founder's own words. */
+  motto: string;
   story: string[];
   experience: string[];
   imagePath: string;
@@ -57,5 +60,24 @@ export type Founder = {
   imageHeight: number;
 };
 
-export const founder: Founder | null = null;
+export const founder: Founder | null = {
+  name: "Ayomide Aladegbaye",
+  role: "Founder & CEO, AGA Media Ltd",
+  motto: "Building beyond the brief.",
+  story: [
+    "I founded AGA Media in 2021 with an interest in what happens when business thinking, creativity and technology come together.",
+    "My journey has taken me across telecommunications, network operations, digital design and product development. Each experience has shaped how I approach problems: understanding how things work, questioning how they could work better, and finding practical ways to make that happen.",
+    "Through AGA, I’ve worked on projects ranging from digital platforms and business websites to brand experiences and web applications. But I’ve come to see that the real work isn’t simply building what a business asks for. It’s understanding what the business is trying to achieve and figuring out how technology can help it get there.",
+    "That’s the thinking behind AGA: not technology for its own sake, but better ways for businesses to operate, connect with people and grow.",
+  ],
+  experience: [
+    "Telecommunications and network operations",
+    "Digital design",
+    "Product development",
+    "Founded AGA Media in 2021",
+  ],
+  imagePath: "/images/team/founder-portrait.png",
+  imageWidth: 451,
+  imageHeight: 451,
+};
 export const values: string[] = [];

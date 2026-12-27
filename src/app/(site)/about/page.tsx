@@ -98,6 +98,9 @@ export default function AboutPage() {
                 </p>
               </div>
               <div className="max-w-[52ch]">
+                <p className="text-[clamp(1.2rem,1.9vw,1.5rem)] leading-snug font-medium tracking-[-0.01em]">
+                  {founder.motto}
+                </p>
                 {founder.story.map((paragraph) => (
                   <p key={paragraph} className="mt-4 text-[15px] leading-relaxed text-d-muted">
                     {paragraph}

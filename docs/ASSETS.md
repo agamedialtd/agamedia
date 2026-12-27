@@ -70,8 +70,8 @@ Images with text baked in (screenshots) are welcome. Do not apply filters, borde
 
 **About**
 - [x] Founder photograph — supplied 24 Dec 2026 as a 451x451 PNG, placed at `public/images/team/founder-portrait.png`; the About section still hides until the story, role and experience below are supplied
-- [ ] Short founder story in your own words
-- [ ] Years of relevant experience and in what
+- [x] Short founder story in your own words — supplied 24 Dec 2026: role, the line "Building beyond the brief." and four paragraphs, in `src/content/about.ts`
+- [x] Years of relevant experience and in what — supplied as four experience lines (telecommunications and network operations, digital design, product development, AGA Media founded 2021)
 - [ ] Company values, three to five
 
 **Insights**
