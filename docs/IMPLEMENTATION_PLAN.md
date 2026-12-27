@@ -418,6 +418,8 @@ Verified 27 Dec 2026 (founder section): `src/content/about.ts` carries Ayomide A
 
 Not verified: `assets-inbox/work/rccg-rehoboth-centre/02-about-poster.png` has no video beside it, so the importer skipped it; the Lush Hairs cover is still the Christmas campaign (D114 note); the case-study copy above the images is still preview text; and the alt text for the two phone recordings describes the recording rather than naming its screens.
 
+Verified 27 Dec 2026 (reduced-motion easing, D124): the global guard in `globals.css` now restricts `transition-property` to opacity, colour, background, border, shadow, outline, text-decoration, fill and stroke at 140ms instead of collapsing every transition to 0.01ms. In the browser with `prefers-reduced-motion: reduce` on `/work`: computed `transition-property` on a card is that list at `0.14s`, a hovered card reports `transform: none`, `data-motion` is absent so no reveal or Lenis runs, and 0 videos render; with no preference the rules do not apply at all. Lint and `next build` clean.
+
 ---
 
 

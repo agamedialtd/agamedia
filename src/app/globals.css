@@ -128,15 +128,24 @@
     color: #ffffff;
   }
 
-  /* Motion is opt-in. If a component forgets its own guard, this still holds. */
+  /* Motion is opt-in, and reduced motion is not the absence of feedback. If a
+     component forgets its own guard, this still holds: anything that moves
+     content — transforms, scroll-driven reveals, autoplaying video — stays off,
+     while colour, opacity and shadow keep responding. A control that changes
+     colour under the pointer is feedback, not motion; killing it made every
+     button and link feel dead for the visitors who asked for less movement
+     (eased 27 Dec 2026, D124). */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+      transition-property: opacity, color, background-color, border-color, box-shadow,
+        outline-color, text-decoration-color, fill, stroke !important;
+      transition-duration: 140ms !important;
+      transition-timing-function: linear !important;
     }
   }
 }
