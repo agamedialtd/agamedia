@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { AutoVideo } from "@/components/media/auto-video";
+import { FrameLight } from "@/components/ui/frame-light";
 import { cn } from "@/lib/cn";
 import type { PublishedProjectMedia } from "@/content/visibility";
 
@@ -52,7 +53,12 @@ export function SoftFrame({
   const natural = ratio === "natural";
 
   return (
-    <div className={cn("rounded-[28px] border border-d-line bg-d-sand p-2.5 md:p-3", className)}>
+    <div
+      className={cn(
+        "group/frame rounded-[28px] border border-d-line bg-d-sand p-2.5 md:p-3",
+        className,
+      )}
+    >
       <div
         className={cn(
           "relative isolate overflow-hidden rounded-[20px]",
@@ -97,6 +103,8 @@ export function SoftFrame({
             Video
           </span>
         ) : null}
+
+        <FrameLight />
 
         {meta || title ? (
           <div

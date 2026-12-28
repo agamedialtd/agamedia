@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FilterFill } from "@/components/work/filter-fill";
 import { ProjectCard } from "@/components/work/project-card";
 import {
   filterProjectsByCategory,
@@ -6,24 +7,37 @@ import {
   projectCategories,
 } from "@/content/portfolio";
 import { getPublishedProjects } from "@/content/repository";
+import { cn } from "@/lib/cn";
 
 type WorkQuery = Record<string, string | string[] | undefined>;
 
 const filterBase =
-  "inline-flex min-h-11 items-center rounded-full px-4 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors";
+  "relative inline-flex min-h-11 items-center rounded-full px-4 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors";
 
-function FilterLink({ href, active, children }: { href: string; active: boolean; children: string }) {
+function FilterLink({
+  href,
+  active,
+  index,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  index: number;
+  children: string;
+}) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={
+      className={cn(
+        filterBase,
         active
-          ? `${filterBase} bg-signal text-white`
-          : `${filterBase} border border-d-line bg-white text-d-ink hover:border-d-ink/30`
-      }
+          ? "text-white"
+          : "border border-d-line bg-white text-d-ink hover:border-d-ink/30",
+      )}
     >
-      {children}
+      {active ? <FilterFill index={index} /> : null}
+      <span className="relative">{children}</span>
     </Link>
   );
 }
@@ -73,14 +87,15 @@ export async function WorkIndex({ searchParams }: { searchParams: Promise<WorkQu
         aria-label="Filter projects by category"
         className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2"
       >
-        <FilterLink href="/work" active={requested === undefined}>
+        <FilterLink href="/work" active={requested === undefined} index={0}>
           All work
         </FilterLink>
-        {categories.map((category) => (
+        {categories.map((category, index) => (
           <FilterLink
             key={category}
             href={`/work?category=${encodeURIComponent(category)}`}
             active={requested === category}
+            index={index + 1}
           >
             {category}
           </FilterLink>
@@ -112,7 +127,11 @@ export async function WorkIndex({ searchParams }: { searchParams: Promise<WorkQu
           </p>
         </div>
       ) : (
-        <ul data-reveal-group="" className="mt-8 grid gap-4 md:grid-cols-2">
+        <ul
+          key={requested ?? "all"}
+          data-reveal-group=""
+          className="filter-grid mt-8 grid gap-4 md:grid-cols-2"
+        >
           {visible.map((project, index) => (
             <li key={project.slug} data-reveal="" className="flex">
               <ProjectCard project={project} variant={projectCardVariant(project)} index={index} />

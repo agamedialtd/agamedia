@@ -199,6 +199,49 @@
   }
 }
 
+/* Display headings rise through their own clip, which reads as a mask reveal
+   on the big type without splitting text into lines (D126). Paragraphs, cards
+   and rows keep the 24px rise above.
+
+   The clip starts at 72% hidden rather than 100%, and the range completes while
+   the element is still entering the viewport, so a heading caught at the bottom
+   edge — in a full-page capture, or before the visitor scrolls — is still
+   legible rather than blank (D111). */
+@supports (animation-timeline: view()) {
+  [data-motion="on"] :is(h1, h2)[data-reveal] {
+    animation: reveal-mask linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+}
+
+@keyframes reveal-mask {
+  from {
+    clip-path: inset(72% 0 0 0);
+    transform: translateY(8px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+/* A filtered work grid settles 6px into place on each filter change. */
+@media (prefers-reduced-motion: no-preference) {
+  .filter-grid {
+    animation: grid-settle 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+}
+
+@keyframes grid-settle {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: none;
+  }
+}
+
 [data-motion="on"] [data-rule] {
   transform: scaleX(0);
   transform-origin: left center;
@@ -209,6 +252,7 @@
   [data-motion="on"] [data-rule] {
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
   }
 }
 
