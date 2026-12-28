@@ -97,13 +97,13 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
         ) : null}
 
         {cover ? (
-          <div className="mx-auto mt-10 max-w-[1100px]">
+          <div data-scrub="cover" className="mx-auto mt-10 max-w-[1100px]">
             <SoftFrame media={cover} sizes="(max-width: 1280px) 100vw, 1100px" eager playable />
           </div>
         ) : null}
 
         {sections.facts ? (
-          <dl className="mx-auto mt-12 grid max-w-[1000px] gap-x-8 gap-y-6 rounded-2xl border border-d-line bg-white px-6 py-6 sm:grid-cols-2 md:px-8 md:py-8 lg:grid-cols-3">
+          <dl data-scrub="facts" className="mx-auto mt-12 grid max-w-[1000px] gap-x-8 gap-y-6 rounded-2xl border border-d-line bg-white px-6 py-6 sm:grid-cols-2 md:px-8 md:py-8 lg:grid-cols-3">
             {rows.map(([label, value]) => (
               <div key={label}>
                 <dt className="font-mono text-[10px] tracking-[0.16em] text-d-muted uppercase">

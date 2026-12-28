@@ -139,7 +139,12 @@ export async function HomeHero() {
                 transform: `translate(calc(-50% + ${slot.x}px), ${slot.y}px) rotate(${slot.rotate}deg)`,
               }}
             >
-              <DeckCard project={project} />
+              <div
+                className="deck-card"
+                style={{ animationDelay: `${Math.abs(index - 2) * 70}ms` }}
+              >
+                <DeckCard project={project} />
+              </div>
             </Link>
           );
         })}

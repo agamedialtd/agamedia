@@ -212,6 +212,63 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Direction D motion (D125).
+
+   Three behaviours, all transform-only and each with a reduced-motion
+   branch: the deck settles into its radial composition once per page load,
+   the case-study cover gains depth as it enters (scroll-driven, reversible),
+   and the facts card rises behind it. Where `animation-timeline` is absent
+   the scrub simply does not happen; where reduced motion is on, nothing
+   moves and the composition is already in its final state.
+------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .deck-card {
+    animation: deck-settle 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-scrub="cover"] {
+      animation: cover-depth linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    [data-scrub="facts"] {
+      animation: facts-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 38%;
+    }
+  }
+}
+
+@keyframes deck-settle {
+  from {
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes cover-depth {
+  from {
+    transform: scale(0.975);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes facts-rise {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: none;
+  }
+}
+
 /* The 3D layer fades in over the poster, 900ms, ceremonial (DESIGN_DIRECTION 8). */
 @keyframes hero-canvas-in {
   from {

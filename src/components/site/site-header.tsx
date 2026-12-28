@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { Logo } from "@/components/site/wordmark";
 import { cn } from "@/lib/cn";
@@ -12,19 +13,66 @@ import { isActiveHref, primaryCta, primaryNav } from "@/lib/nav";
  * the one blue CTA sit inside it. On mobile the pill keeps the wordmark and CTA,
  * and the existing dialog menu sits beside it, so navigation is never hidden
  * without an alternative (D110, D111).
+ *
+ * Past 48px of scroll the pill compresses by 8px, the header backdrop
+ * strengthens and the wordmark shrinks 6%, so the nav reports scroll state
+ * without a progress bar (D125). The band between 8px and 48px is deliberate
+ * hysteresis: a wheel wobble at the threshold cannot make it flicker.
  */
 export function SiteHeader() {
   const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+
+    const read = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setScrolled((previous) => (previous ? y > 8 : y > 48));
+    };
+
+    const onScroll = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(read);
+    };
+
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-d-paper/85 backdrop-blur-md">
-      <div className="mx-auto flex w-full max-w-[1280px] items-center gap-2 px-3 py-3 md:px-6">
+    <header
+      className={cn(
+        "sticky top-0 z-50 w-full backdrop-blur-md transition-[background-color,backdrop-filter] duration-200 ease-brand",
+        scrolled ? "bg-d-paper/95 backdrop-blur-lg" : "bg-d-paper/85",
+      )}
+    >
+      <div
+        className={cn(
+          "mx-auto flex w-full max-w-[1280px] items-center gap-2 px-3 transition-[padding] duration-200 ease-brand md:px-6",
+          scrolled ? "py-2" : "py-3",
+        )}
+      >
         <nav
           aria-label="Primary"
-          className="flex h-12 flex-1 items-center justify-between gap-2 rounded-full bg-d-ink px-2.5 text-white md:mx-auto md:max-w-[760px] md:px-3"
+          className={cn(
+            "flex flex-1 items-center justify-between gap-2 rounded-full bg-d-ink px-2.5 text-white transition-[height] duration-200 ease-brand md:mx-auto md:max-w-[760px] md:px-3",
+            scrolled ? "h-10" : "h-12",
+          )}
         >
-          <Link href="/" className="flex shrink-0 items-center rounded-full px-3 py-2">
-            <Logo tone="light" height={22} priority />
+          <Link href="/" className="flex shrink-0 origin-left items-center rounded-full px-3 py-2">
+            <span
+              className={cn(
+                "flex origin-left items-center transition-transform duration-200 ease-brand",
+                scrolled && "scale-[0.94]",
+              )}
+            >
+              <Logo tone="light" height={22} priority />
+            </span>
             <span className="sr-only">AGA Media — home</span>
           </Link>
 
