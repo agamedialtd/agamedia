@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AutoVideo } from "@/components/media/auto-video";
+import { MagneticArrow } from "@/components/ui/magnetic-arrow";
 import { getPublishedProjects } from "@/content/repository";
 import type { PublishedProject } from "@/content/visibility";
 import { site } from "@/lib/site";
@@ -115,7 +116,7 @@ export async function HomeHero() {
             Start a project
           </Link>
           <Link href="/work" className="rounded-full border border-d-line bg-white px-6 py-3 text-[13px] font-medium transition-colors hover:border-signal hover:text-signal">
-            Explore our work <span aria-hidden>→</span>
+            Explore our work <MagneticArrow />
           </Link>
         </div>
       </section>

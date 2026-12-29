@@ -55,7 +55,8 @@ export function SoftFrame({
   return (
     <div
       className={cn(
-        "group/frame rounded-[28px] border border-d-line bg-d-sand p-2.5 md:p-3",
+        "group/frame rounded-[28px] border border-d-line bg-d-sand p-2.5 transition-[border-color,box-shadow] duration-200 ease-brand md:p-3",
+        "hover:border-d-ink/20 hover:shadow-[0_18px_40px_rgba(16,17,20,0.10)]",
         className,
       )}
     >
@@ -75,6 +76,7 @@ export function SoftFrame({
           <AutoVideo
             media={media}
             sizes={sizes}
+            intent={!playable}
             className={cn(
               "absolute inset-0 h-full w-full object-cover",
               !playable && "pointer-events-none",

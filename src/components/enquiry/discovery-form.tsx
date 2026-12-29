@@ -191,7 +191,12 @@ export function DiscoveryForm() {
 
   return (
     <div aria-busy={pending}>
-      <form onSubmit={handleSubmit} noValidate className="relative flex flex-col gap-6">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        data-submitting={pending ? "" : undefined}
+        className="relative flex flex-col gap-6"
+      >
         <input type="hidden" name="payload" value={JSON.stringify(draft)} readOnly />
 
         {/* Not visible, not tabbable, not announced. Browsers do not autofill it. */}
@@ -326,7 +331,24 @@ export function DiscoveryForm() {
           )}
           {isReview ? (
             <Button type="submit" variant="signal" className="w-full sm:w-auto" disabled={pending}>
-              {pending ? "Sending…" : "Send enquiry"}
+              {pending ? (
+                <>
+                  <span aria-hidden className="flex items-center gap-1">
+                    <span className="form-dot size-1.5 rounded-full bg-white" />
+                    <span
+                      className="form-dot size-1.5 rounded-full bg-white"
+                      style={{ animationDelay: "120ms" }}
+                    />
+                    <span
+                      className="form-dot size-1.5 rounded-full bg-white"
+                      style={{ animationDelay: "240ms" }}
+                    />
+                  </span>
+                  <span className="sr-only">Sending…</span>
+                </>
+              ) : (
+                "Send enquiry"
+              )}
             </Button>
           ) : (
             <Button type="button" variant="signal" className="w-full sm:w-auto" onClick={goNext}>

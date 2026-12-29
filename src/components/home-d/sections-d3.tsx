@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MagneticArrow } from "@/components/ui/magnetic-arrow";
 
 export function HomeStudio() {
   return (
@@ -38,7 +39,7 @@ export function HomeCta() {
           tell you how we would approach it, and whether we are the right studio for it.
         </p>
         <Link href="/start-a-project" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-[13px] font-medium text-d-ink">
-          Start a conversation <span aria-hidden className="ml-1">→</span>
+          Start a conversation <MagneticArrow className="ml-1" />
         </Link>
       </div>
     </section>

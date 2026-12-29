@@ -47,7 +47,7 @@ export function ProjectCard({
           meta={entries.length > 0 ? entries.join(" · ") : null}
           title={project.name}
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 600px"
-          className="w-full transition-transform duration-200 ease-brand group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+          className="w-full transition-transform duration-200 ease-brand group-hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
         />
         {project.summary ? (
           <p className="mt-4 max-w-[52ch] text-[14px] leading-relaxed text-d-muted">

@@ -65,6 +65,7 @@ export function SiteFooter() {
             width={720}
             height={283}
             sizes="(max-width: 768px) 70vw, 420px"
+            data-footer-rise=""
             className="mx-auto h-auto w-full max-w-[420px] select-none"
           />
         </div>
