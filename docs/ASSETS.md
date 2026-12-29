@@ -36,6 +36,43 @@ File naming: lower case, hyphens, no spaces. `vote-confirmation.jpg`, not `IMG_4
 
 Images with text baked in (screenshots) are welcome. Do not apply filters, borders or phone frames.
 
+## 2b. Client logos (homepage marquee)
+
+Drop one file per client into `public/brand/clients/`. Matching is done on a
+normalised key (lower case, letters and digits only), so the filename's case and
+spacing do not matter — `Verse-telecom.svg`, `verse-telecom.svg` and
+`Verse_Telecom.svg` all resolve to the same client, and the real filename is used
+in the URL so a case-sensitive host still serves it. No code change is needed
+when a file is added or replaced.
+
+| File as supplied | Client shown | Case study |
+|---|---|---|
+| `Verse-telecom.svg` | Verse Telecom | `/work/noc-voting-platform` (NOC Voting Platform was built for them) |
+| `okoiya.svg` | Okoiya | `/work/okoiya` |
+| `Goshbeth.svg` | Goshbeth Limited | `/work/goshbeth` |
+| `rccg-rehoboth-centre.svg` | RCCG Rehoboth Centre | `/work/rccg-rehoboth-centre` |
+| `lush_hairs..svg` | Lush Hairs | `/work/lush-hairs` |
+
+Past clients with no case study yet are shown after the five above, named from
+their filename: `E18.svg` → E18, `foursquare.svg` → Foursquare,
+`Just-Fit-Couture.svg` → Just Fit Couture, `Neema_ Farms .svg` → Neema Farms,
+`rite-dough.svg` → Rite Dough. Overrides live in `pastClientNames` in
+`src/content/clients.ts`; delete the entry (or the file) and the company leaves
+the strip. When one of them gets a project page, move it into `portfolioClients`
+with its `projectSlug`.
+
+- Format: SVG preferred; `.png` and `.webp` also work. A vector file wins when
+  both are supplied.
+- Transparent background, no baked-in shadow, no white card behind the mark.
+- Rendered height is 32 px (36 px on desktop) and capped at 168 px wide, so a
+  mark should read at that size and be mostly dark ink (the strip is light).
+- Keep each file under ~100 KB; these are served as supplied.
+- The strip's speed is fixed per mark (9 s each), so adding logos lengthens the
+  loop rather than making it faster.
+
+The list and the resolution rule live in `src/content/clients.ts` and are tested
+in `src/content/clients.test.ts`.
+
 ## 3. What is still missing (checklist)
 
 **Brand**

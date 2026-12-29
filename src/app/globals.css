@@ -16,6 +16,9 @@
   --color-signal: #2337ff;
   --color-signal-ink: #1b27c7;
   --color-signal-wash: #e7eaff;
+  /* The middle of the accent family, used where three shades of the same blue
+     have to sit on one line and each must clear 4.5:1 on white (29 Dec 2026). */
+  --color-signal-mid: #4a54c9;
   --color-danger: #c4231b;
   --color-success: #1e6b3a;
 
@@ -27,6 +30,10 @@
   --color-d-ink: #101114;
   --color-d-muted: #5d5f66;
   --color-d-line: rgba(16, 17, 20, 0.12);
+  /* The accent on the ink surface: the same hue, lifted until it clears 3:1 for
+     large display type and 4.5:1 for small type on #101114 (29 Dec 2026). The
+     plain signal is for light surfaces only. */
+  --color-signal-light: #7b86ff;
 
   /* Type families */
   --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
@@ -188,13 +195,50 @@
   [data-motion="on"] [data-reveal-group] > [data-reveal]:nth-child(n + 5) {
     animation-range: entry 18% cover 46%;
   }
+
+  /* Rows and list items slide in from the left instead of rising, so a list
+     reads as a sequence being built rather than a block appearing (29 Dec). */
+  [data-motion="on"] [data-reveal="slide"] {
+    animation: reveal-slide linear both;
+    animation-timeline: view();
+    animation-range: entry 8% cover 34%;
+  }
+
+  /* Media and framed blocks are uncovered rather than moved: the frame is
+     clipped from the bottom and settles as it enters. Cheaper than scaling an
+     image and it leaves the picture in its final position. */
+  [data-motion="on"] [data-reveal="wipe"] {
+    animation: reveal-wipe linear both;
+    animation-timeline: view();
+    animation-range: entry 2% cover 26%;
+  }
 }
 
 @keyframes reveal-rise {
   from {
-    transform: translateY(24px);
+    transform: translateY(34px);
   }
   to {
+    transform: none;
+  }
+}
+
+@keyframes reveal-slide {
+  from {
+    transform: translateX(-28px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes reveal-wipe {
+  from {
+    clip-path: inset(14% 0 0 0);
+    transform: translateY(22px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
     transform: none;
   }
 }
@@ -211,14 +255,14 @@
   [data-motion="on"] :is(h1, h2)[data-reveal] {
     animation: reveal-mask linear both;
     animation-timeline: view();
-    animation-range: entry 0% entry 55%;
+    animation-range: entry 0% entry 62%;
   }
 }
 
 @keyframes reveal-mask {
   from {
-    clip-path: inset(72% 0 0 0);
-    transform: translateY(8px);
+    clip-path: inset(86% 0 0 0);
+    transform: translateY(12px);
   }
   to {
     clip-path: inset(0 0 0 0);
@@ -226,25 +270,8 @@
   }
 }
 
-/* The footer wordmark rises 40px into its crop as the footer enters (D127).
-   The GSAP parallax keeps its own transform on the parent, so the two never
-   fight over the same property. */
-@supports (animation-timeline: view()) {
-  [data-motion="on"] [data-footer-rise] {
-    animation: footer-rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 85%;
-  }
-}
-
-@keyframes footer-rise {
-  from {
-    transform: translateY(40px);
-  }
-  to {
-    transform: none;
-  }
-}
+/* The footer wordmark rise was retired on 29 Dec 2026 with the oversized
+   lockup (D135): the footer mark is now 132px and does not move. */
 
 /* The enquiry's send button becomes three dots, and a thin blue line crosses
    the top edge of the form while the request is in flight (D127). */
@@ -335,10 +362,6 @@ form[data-submitting]::after {
    moves and the composition is already in its final state.
 ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
-  .deck-card {
-    animation: deck-settle 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-  }
-
   @supports (animation-timeline: view()) {
     [data-scrub="cover"] {
       animation: cover-depth linear both;
@@ -354,14 +377,76 @@ form[data-submitting]::after {
   }
 }
 
-@keyframes deck-settle {
-  from {
-    transform: translateY(28px) scale(0.98);
-  }
-  to {
-    transform: none;
+/* ------------------------------------------------------------------
+   Homepage showcase and client marquee (29 Dec 2026).
+
+   The deck's geometry lives in `project-deck.tsx`; this is only the
+   transition, so every card moves on the same curve for the same 760ms and a
+   step reads as one movement. Transform and opacity only: no layout, no paint
+   of anything but the two cards whose depth changed. The reduced-motion block
+   at the top of this file overrides this transition, so the composition simply
+   arrives in its new position.
+
+   The marquee scrolls one group of five and then repeats: the track is exactly
+   two identical groups wide, so -50% is a seamless wrap with no visible jump.
+   Hover and keyboard focus pause it; reduced motion turns it into a plain
+   horizontally scrollable strip.
+------------------------------------------------------------------ */
+.deck-face {
+  transition:
+    transform 760ms var(--ease-brand),
+    opacity 420ms linear;
+  will-change: transform;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 60s linear infinite;
+}
+
+/* One logo cell. Desktop shows exactly five (2.6 on a phone), which is the
+   percentage maths a max-content track cannot do — its children have no
+   container width to resolve a percentage against. */
+.marquee-cell {
+  width: calc((100vw - 2.5rem) / 2.6);
+}
+
+@media (min-width: 48rem) {
+  .marquee-cell {
+    width: min(calc((100vw - 4rem) / 5), 15.2rem);
   }
 }
+
+[data-marquee]:hover .marquee-track,
+[data-marquee]:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-face,
+  .marquee-track {
+    will-change: auto;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+
+  [data-marquee] {
+    overflow-x: auto;
+  }
+}
+
 
 @keyframes cover-depth {
   from {

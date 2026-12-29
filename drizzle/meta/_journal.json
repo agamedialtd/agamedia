@@ -43,6 +43,13 @@
       "when": 1798062870204,
       "tag": "0005_solid_the_enforcers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798549226389,
+      "tag": "0006_silent_guardian",
+      "breakpoints": true
     }
   ]
 }

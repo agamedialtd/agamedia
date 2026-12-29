@@ -22,17 +22,17 @@ export default async function InsightsPage() {
   const articles = await getPublishedArticles();
 
   return (
-    <section className="mx-auto w-full max-w-[1280px] px-5 pt-24 pb-16 md:px-8 md:pt-28 md:pb-24">
-      <p className={`text-center ${kicker}`}>Insights</p>
+    <section className="mx-auto w-full max-w-[1280px] px-5 pt-14 pb-16 md:px-8 md:pt-20 md:pb-20">
+      <p className={kicker}>Insights</p>
       <h1
         data-reveal=""
-        className="mx-auto mt-5 max-w-[18ch] text-center text-d-display text-balance"
+        className="mt-5 max-w-[16ch] text-[clamp(2.4rem,6vw,4.6rem)] leading-[0.94] font-medium tracking-[-0.045em] text-balance"
       >
         Notes from the work.
       </h1>
-      <p className="mx-auto mt-6 max-w-[54ch] text-center text-[15px] leading-relaxed text-d-muted">
-        Practical writing about digital infrastructure, products, systems and search. Published when
-        there is something useful to say, not to keep an index busy.
+      <p className="mt-5 max-w-[52ch] text-[15px] leading-relaxed text-d-muted">
+        Practical writing about websites, products, systems and search visibility, published when
+        there is something useful to say.
       </p>
 
       {articles.length === 0 ? (

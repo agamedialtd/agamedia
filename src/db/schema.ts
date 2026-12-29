@@ -415,3 +415,18 @@ export const authVerifications = pgTable(
 export type AuthUser = typeof authUsers.$inferSelect;
 export type AuthSession = typeof authSessions.$inferSelect;
 
+/**
+ * Switches the owner controls from the dashboard (29 Dec 2026, D146).
+ *
+ * New tables are avoided unless nothing existing fits: a homepage section that
+ * has to be turned on and off without a deploy has no home in `article`,
+ * `project` or `testimonial`. One row per setting, and a missing row means the
+ * default written in code — so a fresh database still renders.
+ */
+export const siteSettings = pgTable("site_setting", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt,
+});
+
+

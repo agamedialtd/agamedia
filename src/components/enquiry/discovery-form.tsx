@@ -13,7 +13,6 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { needsForFocus } from "@/content/assessment";
 import { cn } from "@/lib/cn";
 import {
-  branchFields,
   emptyEnquiryDraft,
   enquirySteps,
   reviewStepIndex,
@@ -24,25 +23,52 @@ import {
   type NeedValue,
 } from "@/lib/enquiry-schema";
 import {
+  BudgetStep,
   BusinessStep,
+  ChallengeStep,
   ContactStep,
+  ExtraStep,
   NeedStep,
-  OutcomeStep,
   ReviewStep,
   SituationStep,
+  TimelineStep,
   enquiryFieldId,
 } from "./steps";
 
-const stepIntros = [
-  "So we know who we are replying to.",
-  "Enough to understand the business, not a company profile.",
-  "What is happening now, and what it costs.",
-  "Choose the areas involved. Extra questions appear only where they are useful.",
-  "What success looks like, and whether there is a budget or timeline yet.",
-  "One last check before it reaches us.",
+/**
+ * The guided enquiry (29 Dec 2026). One question per screen, a number you can
+ * read from across the room, and pills instead of text fields wherever the
+ * answer is a choice.
+ *
+ * Behaviour that matters and is deliberately unchanged: the draft lives in
+ * React state, so going back never loses an answer; each screen validates with
+ * the same schema the server uses; a server-side failure moves the form back to
+ * the first bad screen with the message our own module wrote; and the payload
+ * is submitted through the existing Server Action with the honeypot and the
+ * mount-time trap intact.
+ */
+
+const questions = [
+  "What best describes you?",
+  "What do you need help with?",
+  "Tell us about your business.",
+  "What is the main challenge you are trying to solve?",
+  "When would you like to get started?",
+  "What is your approximate budget?",
+  "How can we reach you?",
+  "Anything else we should know?",
 ];
 
-const branchFieldKeys: string[] = Object.values(branchFields).flat();
+const questionHints = [
+  "So we know where you are starting from.",
+  "Choose everything that applies.",
+  "Two answers, and a link if you already have one.",
+  "The one thing that is actually in the way.",
+  "A rough answer is enough at this stage.",
+  "Optional. “Not sure yet” is a real answer.",
+  "We reply by email, or WhatsApp if you prefer.",
+  "Optional. Stop here if there is nothing else.",
+];
 
 /** The step that lists areas of need; the assessment hand-off fills it. */
 const needStepIndex = enquirySteps.findIndex((entry) => entry.id === "need");
@@ -60,6 +86,8 @@ export function DiscoveryForm() {
   const summaryRef = useRef<HTMLDivElement>(null);
   const startedAtRef = useRef(0);
   const hasMounted = useRef(false);
+  const lastAdvance = useRef(0);
+  const submittingRef = useRef(false);
 
   /**
    * Reading the clock during render is an unstable value under Cache
@@ -79,25 +107,43 @@ export function DiscoveryForm() {
     else headingRef.current?.focus();
   }, [step, errors]);
 
-  /**
-   * Submitted from an event handler rather than an effect: validation failures
-   * move the form back to the first bad step and focus the summary immediately,
-   * without a second render caused by a state-in-effect round trip.
-   */
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
+  function submit(form: HTMLFormElement) {
+    /* One submission per mount: the transition flag is set asynchronously, so a
+       fast double click could otherwise fire the action twice before the button
+       is disabled. */
+    if (submittingRef.current) return;
+    submittingRef.current = true;
 
-    const formData = new FormData(event.currentTarget);
+    const formData = new FormData(form);
     formData.set("startedAt", String(startedAtRef.current));
     startTransition(async () => {
       const result = await submitEnquiryAction(state, formData);
       setState(result);
+      submittingRef.current = result.status === "ok";
       if (result.status === "invalid") {
         setErrors(result.errors);
         setStep(Math.max(0, Math.min(result.firstStep, reviewStepIndex)));
       }
     });
+  }
+
+  /**
+   * Enter in a field moves forward rather than sending a half-finished form,
+   * which is the behaviour a one-question-per-screen form should have. A send
+   * within 350ms of arriving on the review screen is ignored: the button that
+   * replaced “Review answers” sits in the same place, so a fast double
+   * activation would otherwise send an enquiry nobody meant to send (found in
+   * the browser, 29 Dec 2026).
+   */
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    if (performance.now() - lastAdvance.current < 350) return;
+    if (step < reviewStepIndex) {
+      goNext();
+      return;
+    }
+    submit(event.currentTarget);
   }
 
   function update<Key extends keyof EnquiryDraft>(field: Key, value: EnquiryDraft[Key]) {
@@ -119,19 +165,26 @@ export function DiscoveryForm() {
         : [...current.needs, value],
     }));
     setErrors((current) => {
+      if (!current.needs) return current;
       const next = { ...current };
       delete next.needs;
-      for (const key of branchFieldKeys) delete next[key];
       return next;
     });
   }
 
   function goToStep(target: number) {
+    lastAdvance.current = performance.now();
     setErrors({});
     setStep(Math.max(0, Math.min(target, reviewStepIndex)));
   }
 
   function goNext() {
+    /* A second activation inside the same 260ms — a double click on a button
+       that React replaces in place — must not skip a screen or reach send. */
+    const now = performance.now();
+    if (now - lastAdvance.current < 260) return;
+    lastAdvance.current = now;
+
     const stepErrors = validateEnquiryStep(step, draft);
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors);
@@ -140,7 +193,7 @@ export function DiscoveryForm() {
     setErrors({});
 
     /* The assessment's optional hand-off arrives as `?focus=<category>`. It is
-       read when the visitor first reaches “What you need”, never on mount, and
+       read when the visitor first reaches the needs screen, never on mount, and
        it only fills empty selections, so their own answers always win. */
     if (step + 1 === needStepIndex && draft.needs.length === 0) {
       const focus = new URLSearchParams(window.location.search).get("focus");
@@ -156,6 +209,7 @@ export function DiscoveryForm() {
   }
 
   function goBack() {
+    lastAdvance.current = performance.now();
     setErrors({});
     setStep((current) => Math.max(current - 1, 0));
   }
@@ -165,25 +219,33 @@ export function DiscoveryForm() {
   const progress = (step + 1) / (reviewStepIndex + 1);
   const errorEntries = Object.entries(errors);
   const isReview = step === reviewStepIndex;
+  const stepProps = { draft, errors, update, toggleNeed };
 
   let stepBody: ReactNode;
   switch (step) {
     case 0:
-      stepBody = <ContactStep draft={draft} errors={errors} update={update} toggleNeed={toggleNeed} />;
+      stepBody = <SituationStep {...stepProps} />;
       break;
     case 1:
-      stepBody = <BusinessStep draft={draft} errors={errors} update={update} toggleNeed={toggleNeed} />;
+      stepBody = <NeedStep {...stepProps} />;
       break;
     case 2:
-      stepBody = (
-        <SituationStep draft={draft} errors={errors} update={update} toggleNeed={toggleNeed} />
-      );
+      stepBody = <BusinessStep {...stepProps} />;
       break;
     case 3:
-      stepBody = <NeedStep draft={draft} errors={errors} update={update} toggleNeed={toggleNeed} />;
+      stepBody = <ChallengeStep {...stepProps} />;
       break;
     case 4:
-      stepBody = <OutcomeStep draft={draft} errors={errors} update={update} toggleNeed={toggleNeed} />;
+      stepBody = <TimelineStep {...stepProps} />;
+      break;
+    case 5:
+      stepBody = <BudgetStep {...stepProps} />;
+      break;
+    case 6:
+      stepBody = <ContactStep {...stepProps} />;
+      break;
+    case 7:
+      stepBody = <ExtraStep {...stepProps} />;
       break;
     default:
       stepBody = <ReviewStep draft={draft} goToStep={goToStep} />;
@@ -202,7 +264,7 @@ export function DiscoveryForm() {
         {/* Not visible, not tabbable, not announced. Browsers do not autofill it. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-[-9999px] top-0 h-0 w-0 overflow-hidden"
+          className="pointer-events-none absolute top-0 left-[-9999px] h-0 w-0 overflow-hidden"
         >
           <label htmlFor="company_website">Company website</label>
           <input
@@ -215,13 +277,16 @@ export function DiscoveryForm() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between gap-4">
-            <p className="font-mono text-label uppercase text-d-muted" aria-live="polite">
-              {isReview
-                ? "Review"
-                : `Step ${step + 1} of ${enquirySteps.length} · ${enquirySteps[step].title}`}
+          <div className="flex items-baseline justify-between gap-4">
+            <p
+              className="font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase"
+              aria-live="polite"
+            >
+              {isReview ? "Review" : `Question ${step + 1} of ${enquirySteps.length}`}
             </p>
-            <p className="font-mono text-label uppercase text-d-muted">{Math.round(progress * 100)}%</p>
+            <p className="font-mono text-[10px] tracking-[0.18em] text-d-muted uppercase">
+              {Math.round(progress * 100)}%
+            </p>
           </div>
           <div
             role="progressbar"
@@ -250,14 +315,14 @@ export function DiscoveryForm() {
         >
           {errorEntries.length > 0 ? (
             <>
-              <p className="text-small font-medium text-danger">
+              <p className="text-[13px] font-medium text-danger">
                 {errorEntries.length === 1
                   ? "One answer needs attention."
                   : `${errorEntries.length} answers need attention.`}
               </p>
               <ul className="mt-2 flex flex-col gap-1">
                 {errorEntries.map(([field, message]) => (
-                  <li key={field} className="text-small">
+                  <li key={field} className="text-[13px]">
                     {field === "_form" ? (
                       <span className="text-danger">{message}</span>
                     ) : (
@@ -281,25 +346,41 @@ export function DiscoveryForm() {
           ) : null}
         </div>
 
-        <div key={step} className="form-step-in flex flex-col gap-5">
-          <div>
-            <h2 ref={headingRef} tabIndex={-1} className="text-h2 outline-none">
-              {isReview ? "Review and send" : enquirySteps[step].title}
-            </h2>
-            <p className="mt-2 text-body text-d-muted">{stepIntros[step]}</p>
+        <div key={step} className="form-step-in">
+          <div className="flex items-start gap-4 md:gap-6">
+            <p
+              aria-hidden
+              className="mt-1 font-mono text-[clamp(2rem,4.4vw,3rem)] leading-none font-medium tracking-[-0.04em] text-d-line"
+            >
+              {isReview ? "✓" : String(step + 1).padStart(2, "0")}
+            </p>
+            <div className="min-w-0">
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="text-[clamp(1.5rem,3.2vw,2.3rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance outline-none"
+              >
+                {isReview ? "Check your answers." : questions[step]}
+              </h2>
+              <p className="mt-2 max-w-[52ch] text-[14px] leading-relaxed text-d-muted">
+                {isReview
+                  ? "Nothing is sent until you press send. Use Edit to change any answer."
+                  : questionHints[step]}
+              </p>
+            </div>
           </div>
-          {stepBody}
-        </div>
 
+          <div className="mt-6 md:mt-8">{stepBody}</div>
+        </div>
 
         {state.status === "rate-limited" ? (
           <p
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-d-line bg-d-wash p-4 text-small text-d-ink"
+            className="rounded-2xl border border-d-line bg-d-wash p-4 text-[13px] text-d-ink"
           >
-            Too many submissions from this connection. Please wait a minute and try again. Your
-            answers are still here.
+            Too many attempts from this connection. Please wait a minute and try again. Your answers
+            are still here.
           </p>
         ) : null}
 
@@ -307,7 +388,7 @@ export function DiscoveryForm() {
           <p
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-d-line bg-d-wash p-4 text-small text-d-ink"
+            className="rounded-2xl border border-d-line bg-d-wash p-4 text-[13px] text-d-ink"
           >
             Something went wrong and the enquiry was not sent. Your answers are still here; try
             again in a moment.
@@ -320,17 +401,18 @@ export function DiscoveryForm() {
               Back
             </ButtonLink>
           ) : (
-            <Button
-              type="button"
-              variant="quiet"
-              className="w-full sm:w-auto"
-              onClick={goBack}
-            >
+            <Button type="button" variant="quiet" className="w-full sm:w-auto" onClick={goBack}>
               Back
             </Button>
           )}
+
           {isReview ? (
-            <Button type="submit" variant="signal" className="w-full sm:w-auto" disabled={pending}>
+            <Button
+              type="submit"
+              variant="signal"
+              className="w-full sm:w-auto"
+              disabled={pending}
+            >
               {pending ? (
                 <>
                   <span aria-hidden className="flex items-center gap-1">
@@ -352,12 +434,12 @@ export function DiscoveryForm() {
             </Button>
           ) : (
             <Button type="button" variant="signal" className="w-full sm:w-auto" onClick={goNext}>
-              Continue
+              {step + 1 === reviewStepIndex ? "Review answers" : "Continue"}
             </Button>
           )}
         </div>
 
-        <p className="text-small text-d-muted">
+        <p className="text-[12px] leading-relaxed text-d-muted">
           Your answers are stored privately and are not shown to any other visitor. We do not add
           you to a mailing list.
         </p>
@@ -369,26 +451,33 @@ export function DiscoveryForm() {
 function Confirmation({ reference }: { reference: string }) {
   return (
     <div className="form-step-in flex flex-col gap-4" role="status" aria-live="polite">
-      <p className="font-mono text-label uppercase text-success">Enquiry received</p>
-      <h2 className="text-h2">Thank you — your enquiry is with us.</h2>
-      <p className="text-body text-d-muted">
-        We will review what you shared and reply with a clear next step.
+      <p className="font-mono text-[10px] tracking-[0.2em] text-success uppercase">
+        Enquiry received
+      </p>
+      <h2 className="text-[clamp(1.6rem,3.2vw,2.3rem)] leading-[1.08] font-medium tracking-[-0.03em]">
+        Thank you — your enquiry is with us.
+      </h2>
+      <p className="max-w-[52ch] text-[15px] leading-relaxed text-d-muted">
+        We will read what you shared and reply by email, or on WhatsApp if you left a number, with
+        the questions that matter and a clear next step.
       </p>
 
       <div className="mt-2 rounded-2xl border border-d-line bg-d-wash p-4">
-        <p className="font-mono text-label uppercase text-d-muted">Your reference</p>
-        <p className="mt-2 font-mono text-h3">{reference}</p>
-        <p className="mt-2 text-small text-d-muted">
+        <p className="font-mono text-[10px] tracking-[0.18em] text-d-muted uppercase">
+          Your reference
+        </p>
+        <p className="mt-2 font-mono text-[20px]">{reference}</p>
+        <p className="mt-2 text-[12px] text-d-muted">
           Keep this reference. It identifies your enquiry if you contact us again.
         </p>
       </div>
 
       <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-        <ButtonLink href="/" variant="signal" className="w-full sm:w-auto">
-          Back to home
-        </ButtonLink>
-        <ButtonLink href="/work" variant="quiet" className="w-full sm:w-auto">
+        <ButtonLink href="/work" variant="signal" className="w-full sm:w-auto">
           See the work
+        </ButtonLink>
+        <ButtonLink href="/" variant="quiet" className="w-full sm:w-auto">
+          Back to home
         </ButtonLink>
       </div>
     </div>

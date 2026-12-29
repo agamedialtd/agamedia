@@ -1,31 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContactPanel } from "@/components/site/contact-panel";
 import { SoftFrame } from "@/components/ui/soft-frame";
 import { pageMetadata } from "@/lib/metadata";
+import { caseStudySections, nextProject, relatedProjects } from "@/content/portfolio";
 import {
-  caseStudySections,
-  nextProject,
-  relatedProjects,
-} from "@/content/portfolio";
-import { getProjectBySlug, getPublishedProjects, getPublishedTestimonials } from "@/content/repository";
+  getProjectBySlug,
+  getPublishedProjects,
+  getPublishedTestimonials,
+} from "@/content/repository";
 import { testimonialsForProject } from "@/content/testimonials";
 import type { PublishedProject } from "@/content/visibility";
 
 /**
  * The public gate for a case study. A draft, archived or missing slug must
- * answer 404, so the slug is resolved before the response starts.
- * `instant = false` is deliberate: this route has no meaningful static shell
- * because visibility has to be decided first (DECISIONS D48).
+ * answer 404, so the slug is resolved before the response starts
+ * (`instant = false`, DECISIONS D48).
  *
- * The content gates are blueprint 4.3 and unchanged by Stage 18B. Every part is
- * conditional: a section with no verified content is absent, never an empty
- * heading (DESIGN_DIRECTION_V2 rule 6). Only the presentation changed.
+ * Presentation reworked 29 Dec 2026: left-aligned and editorial instead of
+ * centred, one label column rather than a kicker above every block, and the
+ * shared contact panel replaces a fifth call-to-action band. The content gates
+ * are unchanged — a section with no verified content is absent, and no project
+ * description, outcome or testimonial is rewritten here.
  */
 export const instant = false;
 
-const kicker = "font-mono text-[10px] tracking-[0.18em] text-d-muted uppercase";
-const body = "mt-4 text-[17px] leading-[1.65]";
+const label = "font-mono text-[10px] tracking-[0.18em] text-d-muted uppercase";
 const arrow =
   "text-[13px] text-signal transition-transform duration-150 ease-brand group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0";
 
@@ -63,11 +64,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
   const projects = await getPublishedProjects();
   const related = relatedProjects(projects, project);
   const next = nextProject(projects, project.slug);
-  const testimonials = testimonialsForProject(
-    await getPublishedTestimonials(),
-    project.slug,
-  );
-  const testimonial = testimonials[0] ?? null;
+  const testimonial =
+    testimonialsForProject(await getPublishedTestimonials(), project.slug)[0] ?? null;
   const sections = caseStudySections(project, related, next, testimonial !== null);
   const rows = facts(project);
 
@@ -80,74 +78,78 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
         .filter(Boolean)
         .join(" · ")
     : "";
+  const eyebrow = [project.category, project.completionYear === null ? null : String(project.completionYear)]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <>
-      <section className="mx-auto w-full max-w-[1280px] px-5 pt-24 pb-14 md:px-8 md:pt-28 md:pb-20">
-        <p className="text-center font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase">
-          Case study
-        </p>
-        <h1 data-reveal="" className="mx-auto mt-5 max-w-[22ch] text-center text-[clamp(2rem,4.6vw,3.6rem)] leading-[1.02] font-medium tracking-[-0.03em] text-balance">
+      <section className="mx-auto w-full max-w-[1280px] px-5 pt-14 pb-10 md:px-8 md:pt-20 md:pb-14">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <p className={label}>{eyebrow || "Case study"}</p>
+          <Link
+            href="/work"
+            className="border-b border-d-ink/25 pb-0.5 text-[13px] font-medium transition-colors hover:border-signal hover:text-signal"
+          >
+            All work <span aria-hidden>→</span>
+          </Link>
+        </div>
+
+        <h1
+          data-reveal=""
+          className="mt-5 max-w-[20ch] text-[clamp(2.3rem,5.6vw,4.6rem)] leading-[0.94] font-medium tracking-[-0.04em] text-balance"
+        >
           {project.name}
         </h1>
+
         {project.summary ? (
-          <p className="mx-auto mt-5 max-w-[48ch] text-center text-[16px] leading-relaxed text-d-muted">
+          <p className="mt-5 max-w-[54ch] text-[17px] leading-relaxed text-d-muted">
             {project.summary}
           </p>
         ) : null}
 
         {cover ? (
-          <div data-scrub="cover" className="mx-auto mt-10 max-w-[1100px]">
-            <SoftFrame media={cover} sizes="(max-width: 1280px) 100vw, 1100px" eager playable />
+          <div data-scrub="cover" className="mt-9">
+            <SoftFrame media={cover} sizes="(max-width: 1280px) 100vw, 1200px" eager playable />
           </div>
         ) : null}
 
         {sections.facts ? (
-          <dl data-scrub="facts" className="mx-auto mt-12 grid max-w-[1000px] gap-x-8 gap-y-6 rounded-2xl border border-d-line bg-white px-6 py-6 sm:grid-cols-2 md:px-8 md:py-8 lg:grid-cols-3">
-            {rows.map(([label, value]) => (
-              <div key={label}>
-                <dt className="font-mono text-[10px] tracking-[0.16em] text-d-muted uppercase">
-                  {label}
-                </dt>
+          <dl
+            data-scrub="facts"
+            className="mt-10 grid gap-x-8 gap-y-4 border-t border-d-line pt-6 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {rows.map(([itemLabel, value]) => (
+              <div key={itemLabel}>
+                <dt className={label}>{itemLabel}</dt>
                 <dd className="mt-1.5 text-[15px]">{value}</dd>
               </div>
             ))}
           </dl>
         ) : null}
-
-        <p className="mt-10 text-center">
-          <Link
-            href="/work"
-            className="inline-flex items-center gap-2 border-b border-d-ink/30 pb-1 text-[13px] font-medium"
-          >
-            All work <span aria-hidden>→</span>
-          </Link>
-        </p>
       </section>
 
       {sections.challenge || sections.approach || sections.solution ? (
         <section className="border-y border-d-line bg-d-wash">
-          <div className="mx-auto w-full max-w-[1280px] px-5 py-16 md:px-8 md:py-24">
-            <p className="text-center font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase">
-              The work
-            </p>
-            <div className="mx-auto mt-10 flex max-w-[820px] flex-col gap-10">
+          <div className="mx-auto grid w-full max-w-[1280px] gap-8 px-5 py-16 md:grid-cols-12 md:gap-6 md:px-8 md:py-20">
+            <h2 className={`${label} md:col-span-3`}>The work</h2>
+            <div className="flex flex-col gap-8 md:col-span-8 md:col-start-5">
               {sections.challenge ? (
-                <article className="border-t border-d-line pt-8">
-                  <h2 className={kicker}>The challenge</h2>
-                  <p className={body}>{project.challenge}</p>
+                <article>
+                  <h3 className="text-[13px] font-medium text-d-muted">The challenge</h3>
+                  <p className="mt-2 max-w-[62ch] text-[17px] leading-[1.6]">{project.challenge}</p>
                 </article>
               ) : null}
               {sections.approach ? (
-                <article className="border-t border-d-line pt-8">
-                  <h2 className={kicker}>The approach</h2>
-                  <p className={body}>{project.approach}</p>
+                <article>
+                  <h3 className="text-[13px] font-medium text-d-muted">The approach</h3>
+                  <p className="mt-2 max-w-[62ch] text-[17px] leading-[1.6]">{project.approach}</p>
                 </article>
               ) : null}
               {sections.solution ? (
-                <article className="border-t border-d-line pt-8">
-                  <h2 className={kicker}>The solution</h2>
-                  <p className={body}>{project.solution}</p>
+                <article>
+                  <h3 className="text-[13px] font-medium text-d-muted">The solution</h3>
+                  <p className="mt-2 max-w-[62ch] text-[17px] leading-[1.6]">{project.solution}</p>
                 </article>
               ) : null}
             </div>
@@ -156,19 +158,17 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       ) : null}
 
       {sections.deliverables || sections.technology ? (
-        <section className="mx-auto w-full max-w-[1280px] px-5 py-16 md:px-8 md:py-24">
-          <p className="text-center font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase">
-            Scope and stack
-          </p>
-          <div className="mx-auto mt-10 grid max-w-[820px] gap-10 md:grid-cols-2">
+        <section className="mx-auto grid w-full max-w-[1280px] gap-8 px-5 py-16 md:grid-cols-12 md:gap-6 md:px-8 md:py-20">
+          <h2 className={`${label} md:col-span-3`}>Scope</h2>
+          <div className="grid gap-10 md:col-span-8 md:col-start-5 sm:grid-cols-2">
             {sections.deliverables ? (
               <div>
-                <h2 className={kicker}>Deliverables</h2>
-                <ul className="mt-4 flex flex-col gap-2">
+                <h3 className="text-[13px] font-medium text-d-muted">Deliverables</h3>
+                <ul className="mt-3 flex flex-col">
                   {project.deliverables.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-3 border-b border-d-line pb-2 text-[15px]"
+                      className="flex items-start gap-3 border-b border-d-line py-2.5 text-[15px]"
                     >
                       <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-signal" />
                       <span className="min-w-0">{item}</span>
@@ -179,8 +179,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             ) : null}
             {sections.technology ? (
               <div>
-                <h2 className={kicker}>Technology</h2>
-                <ul className="mt-4 flex flex-wrap gap-2">
+                <h3 className="text-[13px] font-medium text-d-muted">Technology</h3>
+                <ul className="mt-3 flex flex-wrap gap-2">
                   {project.technologyStack.map((item) => (
                     <li
                       key={item}
@@ -197,61 +197,58 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       ) : null}
 
       {gallery.length > 0 ? (
-        <section className="mx-auto w-full max-w-[1280px] px-5 pb-16 md:px-8 md:pb-24">
-          <p className="text-center font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase">
-            Visuals
-          </p>
-          <div className="mt-10 grid gap-4 items-start md:grid-cols-2">
-            {gallery.map((item) => {
-              /* Every capture keeps its own shape. A 2:1 desktop screen cropped
-                 into 4:3 loses a third of its width; a phone screen cropped into
-                 4:3 loses the screen it is meant to show. Portrait shots are
-                 capped so they do not tower over the wide ones beside them. */
-              const portrait = (item.height ?? 0) > (item.width ?? 0);
-              return (
-                <SoftFrame
-                  key={item.filePath}
-                  media={item}
-                  ratio="natural"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  playable
-                  className={portrait ? "mx-auto w-full max-w-[420px]" : undefined}
-                />
-              );
-            })}
+        <section className="border-t border-d-line">
+          <div className="mx-auto w-full max-w-[1280px] px-5 py-14 md:px-8 md:py-16">
+            <div className="grid items-start gap-4 md:grid-cols-2">
+              {gallery.map((item) => {
+                /* Every capture keeps its own shape. A 2:1 desktop screen
+                   cropped into 4:3 loses a third of its width; a phone screen
+                   cropped into 4:3 loses the screen it is meant to show.
+                   Portrait shots are capped so they do not tower over the wide
+                   ones beside them. */
+                const portrait = item.height > item.width;
+                return (
+                  <SoftFrame
+                    key={item.filePath}
+                    media={item}
+                    ratio="natural"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    playable
+                    className={portrait ? "mx-auto w-full max-w-[420px]" : undefined}
+                  />
+                );
+              })}
+            </div>
           </div>
         </section>
       ) : null}
 
       {sections.outcomes ? (
         <section className="border-y border-d-line bg-d-wash">
-          <div className="mx-auto w-full max-w-[1280px] px-5 py-16 md:px-8 md:py-24">
-            <p className="text-center font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase">
-              Verified outcomes
-            </p>
-            <ul className="mx-auto mt-10 grid max-w-[1000px] gap-4 md:grid-cols-2">
-              {project.verifiedOutcomes.map((outcome) => (
-                <li
-                  key={outcome}
-                  className="rounded-2xl border border-d-line bg-white p-6 text-[17px] leading-snug"
-                >
-                  {outcome}
-                </li>
-              ))}
-            </ul>
-            <p className="mx-auto mt-8 max-w-[52ch] text-center text-[13px] leading-relaxed text-d-muted">
-              Only outcomes that can be evidenced appear here.
-            </p>
+          <div className="mx-auto grid w-full max-w-[1280px] gap-8 px-5 py-16 md:grid-cols-12 md:gap-6 md:px-8 md:py-20">
+            <h2 className={`${label} md:col-span-3`}>Outcomes</h2>
+            <div className="md:col-span-8 md:col-start-5">
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {project.verifiedOutcomes.map((outcome) => (
+                  <li
+                    key={outcome}
+                    className="border-t border-d-line pt-4 text-[18px] leading-snug font-medium tracking-[-0.01em]"
+                  >
+                    {outcome}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 text-[13px] text-d-muted">
+                Only outcomes that can be evidenced appear here.
+              </p>
+            </div>
           </div>
         </section>
       ) : null}
 
       {sections.testimonial && testimonial ? (
-        <section className="mx-auto w-full max-w-[900px] px-5 py-16 text-center md:px-8 md:py-24">
-          <p className="font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase">
-            In their words
-          </p>
-          <blockquote className="mt-6 text-[clamp(1.4rem,2.6vw,2rem)] leading-[1.25] font-medium tracking-[-0.02em] text-balance">
+        <section className="mx-auto w-full max-w-[1000px] px-5 py-16 md:px-8 md:py-20">
+          <blockquote className="max-w-[28ch] text-[clamp(1.5rem,3.2vw,2.4rem)] leading-[1.12] font-medium tracking-[-0.03em] text-balance">
             “{testimonial.quote}”
           </blockquote>
           <p className="mt-6 font-mono text-[10px] tracking-[0.16em] text-d-muted uppercase">
@@ -261,71 +258,57 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       ) : null}
 
       {sections.related || (sections.next && next) ? (
-        <section className="border-y border-d-line bg-d-wash">
-          <div className="mx-auto w-full max-w-[1280px] px-5 py-16 md:px-8 md:py-24">
-            <p className="text-center font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase">
+        <section className="border-y border-d-line bg-d-surface">
+          <div className="mx-auto grid w-full max-w-[1280px] gap-8 px-5 py-16 md:grid-cols-12 md:gap-6 md:px-8 md:py-20">
+            <h2 className={`${label} md:col-span-3`}>
               {sections.related ? "Related work" : "Next project"}
-            </p>
-            {sections.related ? (
-              <ul data-reveal-group="" className="mt-10 grid gap-4 md:grid-cols-3">
-                {related.map((item) => (
-                  <li key={item.slug} data-reveal="" className="flex">
-                    <Link
-                      href={`/work/${item.slug}`}
-                      className="group flex h-full w-full flex-col justify-between gap-6 rounded-2xl border border-d-line bg-white p-6 transition-transform duration-200 ease-brand hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                    >
-                      <div>
-                        <p className="font-mono text-[10px] tracking-[0.16em] text-d-muted uppercase">
+            </h2>
+            <div className="md:col-span-8 md:col-start-5">
+              {sections.related ? (
+                <ul data-reveal-group="" className="border-t border-d-line">
+                  {related.map((item) => (
+                    <li key={item.slug} data-reveal="" className="border-b border-d-line">
+                      <Link
+                        href={`/work/${item.slug}`}
+                        className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                      >
+                        <span className="text-[19px] font-medium tracking-[-0.01em] transition-colors group-hover:text-signal">
+                          {item.name}
+                        </span>
+                        <span className={label}>
                           {[
                             item.category,
                             item.completionYear === null ? null : String(item.completionYear),
                           ]
                             .filter(Boolean)
                             .join(" · ") || "Case study"}
-                        </p>
-                        <h2 className="mt-3 text-[19px] leading-snug font-medium tracking-[-0.01em]">
-                          {item.name}
-                        </h2>
-                      </div>
-                      <span aria-hidden className={arrow}>→</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {next ? (
-              <p className="mt-10 text-center">
-                <Link
-                  href={`/work/${next.slug}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-d-ink px-5 py-2.5 text-[12px] font-medium text-white"
-                >
-                  Next project: {next.name} <span aria-hidden>→</span>
-                </Link>
-              </p>
-            ) : null}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {next ? (
+                <p className={sections.related ? "mt-6" : undefined}>
+                  <Link
+                    href={`/work/${next.slug}`}
+                    className="inline-flex items-center gap-2 rounded-full bg-d-ink px-5 py-2.5 text-[12px] font-medium text-white"
+                  >
+                    Next project: {next.name} <span aria-hidden className={arrow}>→</span>
+                  </Link>
+                </p>
+              ) : null}
+            </div>
           </div>
         </section>
       ) : null}
 
-      {sections.cta ? (
-        <section className="mx-auto w-full max-w-[1280px] px-5 py-16 md:px-8 md:py-24">
-          <div className="rounded-[32px] bg-signal px-6 py-14 text-center text-white md:px-10 md:py-20">
-            <h2 className="mx-auto max-w-[22ch] text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.02] font-medium tracking-[-0.03em] text-balance">
-              A similar problem, in a different business?
-            </h2>
-            <p className="mx-auto mt-5 max-w-[48ch] text-[15px] leading-relaxed text-white/85">
-              The starting point is the same: what the business is trying to do, and what is
-              currently in the way.
-            </p>
-            <Link
-              href="/start-a-project"
-              className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-[13px] font-medium text-d-ink"
-            >
-              Start a project <span aria-hidden className="ml-1">→</span>
-            </Link>
-          </div>
-        </section>
-      ) : null}
+      <div className="pt-16 md:pt-20">
+        <ContactPanel
+          heading="A similar problem, in a different business?"
+          body="Tell us what the business is trying to do and what is in the way. We will say whether we are the right people for it."
+        />
+      </div>
     </>
   );
 }

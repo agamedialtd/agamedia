@@ -17,8 +17,6 @@ import type Lenis from "lenis";
 import { keyboardScrollDestination } from "@/lib/motion/keyboard-scroll";
 
 const RULE_DURATION = 0.48;
-const WORDMARK_PARALLAX_PERCENT = 8;
-const WORDMARK_SCRUB = 0.4;
 
 /** Keys typed in here belong to the field, never to the page. */
 const EDITABLE_SELECTOR = "input, textarea, select, [contenteditable='true']";
@@ -40,21 +38,6 @@ export async function startScrollSystem({
         scrollTrigger: { trigger: element, start: "top 95%", once: true },
       });
     }
-
-    const wordmark = document.querySelector<HTMLElement>("[data-wordmark]");
-    if (wordmark) {
-      gsap.to(wordmark, {
-        yPercent: -WORDMARK_PARALLAX_PERCENT,
-        ease: "none",
-        scrollTrigger: {
-          trigger: wordmark,
-          start: "top bottom",
-          end: "bottom bottom",
-          scrub: WORDMARK_SCRUB,
-        },
-      });
-    }
-
   });
 
   let lenis: Lenis | null = null;

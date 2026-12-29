@@ -1,77 +1,97 @@
 import { describe, expect, it } from "vitest";
 import {
+  challengeValues,
   emptyEnquiryDraft,
+  enquiryFieldSteps,
   enquirySchema,
+  enquirySteps,
   firstErrorStep,
   industryValues,
+  needChoices,
+  reviewStepIndex,
+  situationValues,
+  timelineValues,
   validateEnquiry,
   validateEnquiryStep,
   type EnquiryDraft,
 } from "./enquiry-schema";
 
+/** The smallest enquiry a person can actually send. */
 function draft(overrides: Partial<EnquiryDraft> = {}): EnquiryDraft {
   return {
     ...emptyEnquiryDraft(),
+    situation: "existing-business",
+    needs: ["website"],
+    businessName: "Bello Interiors",
+    challenge: "more-customers",
+    timeline: "Within a month",
     name: "Amina Bello",
     email: "amina@example.test",
-    businessName: "Bello Interiors",
-    challenge: "Enquiries arrive by WhatsApp and are lost.",
-    goal: "One place for enquiries and quotes.",
-    timeline: "Within 1–3 months",
-    engagement: "One-time project",
-    needs: ["brand"],
     ...overrides,
   };
 }
 
-describe("enquirySchema", () => {
-  it("accepts the sectors offered in the dropdown and the empty answer", () => {
-    for (const industry of industryValues) {
-      const result = enquirySchema.safeParse(draft({ industry }));
-      expect(result.success, industry).toBe(true);
-    }
-    expect(enquirySchema.safeParse(draft({ industry: "" })).success).toBe(true);
+describe("the question sequence", () => {
+  it("is eight screens followed by a review", () => {
+    expect(enquirySteps.map((step) => step.id)).toEqual([
+      "situation",
+      "need",
+      "business",
+      "challenge",
+      "timeline",
+      "budget",
+      "contact",
+      "extra",
+    ]);
+    expect(reviewStepIndex).toBe(8);
   });
 
-  it("refuses a sector that is not in the list, so the server never trusts the client", () => {
-    const result = enquirySchema.safeParse(draft({ industry: "Something invented" }));
-    expect(result.success).toBe(false);
+  it("maps every validated field to a real step", () => {
+    for (const index of Object.values(enquiryFieldSteps)) {
+      expect(index).toBeGreaterThanOrEqual(0);
+      expect(index).toBeLessThan(reviewStepIndex);
+    }
   });
-  it("accepts the smallest valid enquiry without budget or branch answers", () => {
+
+  it("offers six needs and every offered value is accepted", () => {
+    expect(needChoices).toHaveLength(6);
+    for (const choice of needChoices) {
+      expect(enquirySchema.safeParse(draft({ needs: [choice.value] })).success).toBe(true);
+    }
+  });
+});
+
+describe("enquirySchema", () => {
+  it("accepts the smallest valid enquiry without a budget or a website", () => {
     const result = enquirySchema.safeParse(draft());
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.budget).toBeUndefined();
+      expect(result.data.currentWebsite).toBeUndefined();
       expect(result.data.whatsapp).toBeUndefined();
-      expect(result.data.needs).toEqual(["brand"]);
     }
   });
 
   it("treats an empty optional field as absent, not as an empty string", () => {
-    const result = enquirySchema.safeParse(draft({ budget: "   ", whatsapp: "" }));
+    const result = enquirySchema.safeParse(draft({ budget: "   ", whatsapp: "", industry: "" }));
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.budget).toBeUndefined();
-      expect(result.data.whatsapp).toBeUndefined();
+      expect(result.data.industry).toBeUndefined();
     }
   });
 
-  it("rejects a missing name with a specific message", () => {
-    const result = enquirySchema.safeParse(draft({ name: "" }));
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.message).toBe("Enter your full name");
-      expect(result.error.issues[0]?.path).toEqual(["name"]);
+  it("requires a situation and only accepts the four offered", () => {
+    for (const situation of situationValues) {
+      expect(enquirySchema.safeParse(draft({ situation })).success, situation).toBe(true);
     }
-  });
-
-  it("rejects an invalid email address", () => {
-    const result = enquirySchema.safeParse(draft({ email: "not-an-email" }));
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.message).toBe("Enter a valid email address");
-      expect(result.error.issues[0]?.path).toEqual(["email"]);
+    const missing = enquirySchema.safeParse(draft({ situation: "" }));
+    expect(missing.success).toBe(false);
+    if (!missing.success) {
+      expect(missing.error.issues[0]?.message).toBe("Choose one answer");
+      expect(missing.error.issues[0]?.path).toEqual(["situation"]);
     }
+    expect(enquirySchema.safeParse(draft({ situation: "invented" })).success).toBe(false);
   });
 
   it("requires at least one need", () => {
@@ -82,82 +102,88 @@ describe("enquirySchema", () => {
     }
   });
 
-  it("accepts any budget, including none (acceptance: never blocks submission)", () => {
+  it("accepts the sectors offered and refuses an invented one", () => {
+    for (const industry of industryValues) {
+      expect(enquirySchema.safeParse(draft({ industry })).success, industry).toBe(true);
+    }
+    expect(enquirySchema.safeParse(draft({ industry: "Something invented" })).success).toBe(false);
+  });
+
+  it("requires a challenge from the list, and a detail only for something else", () => {
+    for (const challenge of challengeValues.filter((value) => value !== "something-else")) {
+      expect(enquirySchema.safeParse(draft({ challenge })).success, challenge).toBe(true);
+    }
+
+    const other = enquirySchema.safeParse(draft({ challenge: "something-else" }));
+    expect(other.success).toBe(false);
+    if (!other.success) {
+      expect(other.error.issues[0]?.path).toEqual(["challengeDetail"]);
+      expect(other.error.issues[0]?.message).toBe("Tell us briefly what it is");
+    }
+
+    expect(
+      enquirySchema.safeParse(
+        draft({ challenge: "something-else", challengeDetail: "Two businesses, one website." }),
+      ).success,
+    ).toBe(true);
+  });
+
+  it("accepts the four timelines and nothing else", () => {
+    for (const timeline of timelineValues) {
+      expect(enquirySchema.safeParse(draft({ timeline })).success, timeline).toBe(true);
+    }
+    expect(enquirySchema.safeParse(draft({ timeline: "Someday" })).success).toBe(false);
+  });
+
+  it("never blocks a submission on the budget", () => {
     for (const budget of ["", "About 2 million naira", "Not sure yet"]) {
       expect(enquirySchema.safeParse(draft({ budget })).success).toBe(true);
     }
   });
 
-  it("requires a website purpose only when a website is selected", () => {
-    const withoutPurpose = enquirySchema.safeParse(draft({ needs: ["website"] }));
-    expect(withoutPurpose.success).toBe(false);
-    if (!withoutPurpose.success) {
-      expect(withoutPurpose.error.issues[0]?.path).toEqual(["websitePurpose"]);
+  it("rejects a name or an email that is not usable", () => {
+    const noName = enquirySchema.safeParse(draft({ name: "" }));
+    expect(noName.success).toBe(false);
+    if (!noName.success) expect(noName.error.issues[0]?.message).toBe("Enter your full name");
+
+    const badEmail = enquirySchema.safeParse(draft({ email: "not-an-email" }));
+    expect(badEmail.success).toBe(false);
+    if (!badEmail.success) {
+      expect(badEmail.error.issues[0]?.message).toBe("Enter a valid email address");
     }
-
-    const withPurpose = enquirySchema.safeParse(
-      draft({ needs: ["website"], websitePurpose: "Show the service and take bookings." }),
-    );
-    expect(withPurpose.success).toBe(true);
-  });
-
-  it("requires the product questions for a web application", () => {
-    const result = enquirySchema.safeParse(draft({ needs: ["web-app"] }));
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      const fields = result.error.issues.map((issue) => issue.path[0]);
-      expect(fields).toContain("productUsers");
-      expect(fields).toContain("productPurpose");
-    }
-  });
-
-  it("requires a current process for automation", () => {
-    const result = enquirySchema.safeParse(draft({ needs: ["automation"] }));
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues.map((issue) => issue.path[0])).toContain("manualProcess");
-    }
-  });
-
-  it("requires channels for search or marketing work", () => {
-    for (const need of ["seo", "marketing"] as const) {
-      const result = enquirySchema.safeParse(draft({ needs: [need] }));
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues.map((issue) => issue.path[0])).toContain("marketingChannels");
-      }
-    }
-  });
-
-  it("requires a description for something else and nothing for not sure", () => {
-    const other = enquirySchema.safeParse(draft({ needs: ["something-else"] }));
-    expect(other.success).toBe(false);
-
-    const unsure = enquirySchema.safeParse(draft({ needs: ["not-sure"] }));
-    expect(unsure.success).toBe(true);
   });
 });
 
 describe("validateEnquiryStep", () => {
-  it("reports only the current step's errors", () => {
-    const errors = validateEnquiryStep(0, draft({ name: "", email: "" }));
-    expect(Object.keys(errors).sort()).toEqual(["email", "name"]);
+  it("reports only the current screen's errors", () => {
+    expect(Object.keys(validateEnquiryStep(0, draft({ situation: "", name: "" })))).toEqual([
+      "situation",
+    ]);
+    expect(Object.keys(validateEnquiryStep(6, draft({ name: "", email: "" }))).sort()).toEqual([
+      "email",
+      "name",
+    ]);
   });
 
-  it("does not block a valid step because a later step is empty", () => {
-    const contact = draft({ businessName: "", challenge: "", goal: "" });
-    expect(validateEnquiryStep(0, contact)).toEqual({});
+  it("does not block a valid screen because a later one is empty", () => {
+    const early = draft({ businessName: "", challenge: "", timeline: "" });
+    expect(validateEnquiryStep(0, early)).toEqual({});
   });
 
-  it("validates the branch fields on the need step", () => {
-    const errors = validateEnquiryStep(3, draft({ needs: ["website"] }));
-    expect(errors.websitePurpose).toBe("Describe what the website needs to do");
+  it("blocks “something else” on its own screen, before the draft is complete", () => {
+    const early = draft({ challenge: "something-else", challengeDetail: "", timeline: "" });
+    expect(validateEnquiryStep(3, early)).toEqual({
+      challengeDetail: "Tell us briefly what it is",
+    });
+    expect(
+      validateEnquiryStep(3, draft({ challenge: "something-else", challengeDetail: "Advice." })),
+    ).toEqual({});
   });
 });
 
 describe("validateEnquiry", () => {
-  it("returns the earliest step that needs attention", () => {
-    const result = validateEnquiry({ ...draft({ email: "" }), businessName: "", goal: "" });
+  it("returns the earliest screen that needs attention", () => {
+    const result = validateEnquiry({ ...draft({ situation: "" }), name: "", businessName: "" });
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.firstStep).toBe(0);
@@ -166,14 +192,14 @@ describe("validateEnquiry", () => {
   });
 
   it("returns parsed data for a valid payload", () => {
-    const result = validateEnquiry(draft());
-    expect(result.success).toBe(true);
+    expect(validateEnquiry(draft()).success).toBe(true);
   });
 
   it("returns our own messages for a forged empty payload", () => {
     const result = validateEnquiry({});
     expect(result.success).toBe(false);
     if (!result.success) {
+      expect(result.errors.situation).toBe("Choose one answer");
       expect(result.errors.name).toBe("Enter your full name");
       expect(result.errors.email).toBe("Enter a valid email address");
       expect(result.errors.timeline).toBe("Choose a timeline");

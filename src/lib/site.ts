@@ -1,7 +1,13 @@
 export const site = {
   name: "AGA Media",
   legalName: "AGA Media Ltd",
-  tagline: "Better digital infrastructure. Greater room to grow.",
+  /**
+   * Rewritten 29 Dec 2026. The line now says what the company sells, because it
+   * is the `<title>` suffix, the share card and the schema slogan — the places a
+   * stranger meets the business first, where "digital infrastructure" was a
+   * phrase you had to already be inside the industry to read.
+   */
+  tagline: "Websites, digital products and business systems",
   description:
     "AGA Media helps businesses build the digital experiences, products and systems they need to compete, operate and grow.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",

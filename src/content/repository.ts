@@ -3,7 +3,20 @@ import "server-only";
 import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { cacheLife, cacheTag, updateTag } from "next/cache";
 import { getDb } from "@/db";
-import { articles, projectMedia, projects, services, testimonials } from "@/db/schema";
+import {
+  articles,
+  projectMedia,
+  projects,
+  services,
+  siteSettings,
+  testimonials,
+} from "@/db/schema";
+import {
+  defaultHomepageSections,
+  homepageSectionSettingKeys,
+  parseHomepageSections,
+  type HomepageSections,
+} from "@/content/site-settings";
 import {
   isPublicArticle,
   isPublicProject,
@@ -31,6 +44,7 @@ export const contentTags = {
   projects: "content:projects",
   testimonials: "content:testimonials",
   articles: "content:articles",
+  settings: "content:settings",
 } as const;
 
 /**
@@ -164,6 +178,31 @@ export async function getProjectBySlug(slug: string): Promise<PublishedProject |
 
   const media = await readProjectMedia([row.id]);
   return { ...toPublishedProject(row), media: media.get(row.id) ?? [] };
+}
+
+/**
+ * Which optional homepage sections the owner has switched on (D146). Cached
+ * with the rest of the public reads, and expired by `revalidateContent()` when
+ * the dashboard form saves, so a switch is visible on the next request.
+ */
+export async function getHomepageSections(): Promise<HomepageSections> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(contentTags.settings);
+
+  try {
+    const rows = await getDb()
+      .select({ key: siteSettings.key, value: siteSettings.value })
+      .from(siteSettings)
+      .where(inArray(siteSettings.key, Object.values(homepageSectionSettingKeys)));
+
+    return parseHomepageSections(rows);
+  } catch {
+    /* A database that has not had migration 0006 applied yet must not take the
+       homepage down. Both bands are optional and both default to off, so the
+       page renders without them until the switch can be read. */
+    return defaultHomepageSections;
+  }
 }
 
 export async function getPublishedTestimonials(): Promise<PublishedTestimonial[]> {

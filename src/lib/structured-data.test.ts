@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { articleSchema, organizationSchema, siteSchema, websiteSchema } from "./structured-data";
+import {
+  articleSchema,
+  faqSchema,
+  organizationSchema,
+  siteSchema,
+  websiteSchema,
+} from "./structured-data";
 
 const base = "https://example.test";
 const publishedAt = new Date("2026-03-04T09:30:00.000Z");
@@ -22,9 +28,11 @@ describe("organizationSchema", () => {
     expect(schema.url).toBe("https://example.test/");
     expect(schema.description).toContain("AGA Media helps businesses");
     expect(schema).not.toHaveProperty("address");
-    expect(schema).not.toHaveProperty("telephone");
+    expect(schema.email).toBe("agamediaservices@gmail.com");
+    expect(schema.telephone).toBe("+2347026045078");
   });
 });
+
 
 describe("websiteSchema", () => {
   it("names the site and links it to the organisation by id", () => {
@@ -74,3 +82,23 @@ describe("articleSchema", () => {
     expect(JSON.stringify(schema)).not.toContain('"image"');
   });
 });
+
+describe("faqSchema", () => {
+  it("marks up every published question and answer", () => {
+    const schema = faqSchema();
+    expect(schema["@type"]).toBe("FAQPage");
+    expect(schema.mainEntity.length).toBeGreaterThanOrEqual(5);
+    for (const entry of schema.mainEntity) {
+      expect(entry.name.length).toBeGreaterThan(0);
+      expect(entry.acceptedAnswer.text.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("publishes no figure, so an answer cannot be quoted as a price", () => {
+    const text = faqSchema()
+      .mainEntity.map((entry) => entry.acceptedAnswer.text)
+      .join(" ");
+    expect(text).not.toMatch(/[£$€₦]\s?\d/);
+  });
+});
+

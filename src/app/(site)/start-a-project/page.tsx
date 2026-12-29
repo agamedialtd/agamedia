@@ -1,53 +1,49 @@
 import type { Metadata } from "next";
 import { DiscoveryForm } from "@/components/enquiry/discovery-form";
+import { ContactIconLinks } from "@/components/ui/contact-icons";
 import { pageMetadata } from "@/lib/metadata";
+import { contact, mailtoHref } from "@/lib/contact";
 
 export const metadata: Metadata = pageMetadata({
   title: "Start a project",
   description:
-    "The discovery conversation: contact, the business, the situation, the need and the outcome.",
+    "Eight short questions about you, your business and what you need. Most answers are choices, and nothing is sent until you review it.",
   path: "/start-a-project",
 });
 
-const notes = [
-  "We read every enquiry and reply with a clear next step.",
-  "Nothing is shared with anyone else, and nothing is published.",
-  "Budget and timeline questions are optional.",
-];
-
 /**
- * Direction D start-a-project (Stage 18D): one centred statement, the card-framed
- * form, and progress as a thin blue line inside `DiscoveryForm`.
+ * The enquiry page (29 Dec 2026). The form carries its own progress and
+ * numbering, so the page is one centred column with a short promise above it
+ * and the two direct routes to the same people beside it — someone who would
+ * rather message than fill a form is not forced through it.
  */
 export default function StartAProjectPage() {
   return (
-    <section className="mx-auto w-full max-w-[1280px] px-5 pt-24 pb-16 md:px-8 md:pt-28 md:pb-24">
-      <p className="text-center font-mono text-[10px] tracking-[0.2em] text-d-muted uppercase">
+    <section className="mx-auto w-full max-w-[880px] px-5 pt-14 pb-16 md:px-8 md:pt-20 md:pb-24">
+      <p className="font-mono text-[10px] tracking-[0.22em] text-d-muted uppercase">
         Start a project
       </p>
-      <h1 className="mx-auto mt-5 max-w-[18ch] text-center text-d-display text-balance">
-        Tell us what the business is trying to do.
+      <h1 className="mt-5 text-[clamp(2.2rem,5.4vw,3.8rem)] leading-[0.95] font-medium tracking-[-0.04em] text-balance">
+        A few questions, then a conversation.
       </h1>
+      <p className="mt-5 max-w-[54ch] text-[16px] leading-relaxed text-d-muted">
+        Eight short questions, mostly choices, about you and what you need. You can go back and
+        change any answer, and nothing is sent until you review it.
+      </p>
 
-      <div className="mx-auto mt-12 grid max-w-[1100px] gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <p className="text-[16px] leading-relaxed text-d-muted">
-            Five short steps: who you are, the business, the situation, what it needs and what
-            success looks like. You review everything before it is sent.
-          </p>
-          <ul className="mt-8 flex flex-col gap-4 border-t border-d-line pt-6 text-[14px] leading-relaxed text-d-muted">
-            {notes.map((note) => (
-              <li key={note} className="flex items-start gap-3">
-                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-signal" />
-                <span className="min-w-0">{note}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-d-muted">
+        <span>Rather not use the form?</span>
+        <a
+          href={mailtoHref()}
+          className="font-medium text-d-ink underline decoration-d-line underline-offset-4 transition-colors hover:text-signal"
+        >
+          {contact.email}
+        </a>
+        <ContactIconLinks />
+      </div>
 
-        <div className="rounded-[28px] border border-d-line bg-d-surface p-5 sm:p-8 md:p-10">
-          <DiscoveryForm />
-        </div>
+      <div className="mt-9 rounded-[28px] border border-d-line bg-d-surface p-5 sm:p-8 md:p-10">
+        <DiscoveryForm />
       </div>
     </section>
   );

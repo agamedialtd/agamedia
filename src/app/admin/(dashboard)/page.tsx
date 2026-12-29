@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { markAllReadAction } from "@/app/admin/actions";
 import { AdminPageHeader, AdminPanel, Stat } from "@/components/admin/admin-ui";
+import { HomepageSectionsForm } from "@/components/admin/homepage-sections-form";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { getHomepageSections } from "@/content/repository";
 import { getDashboardSummary, getRecentActivity } from "@/lib/admin/enquiries";
 import { requireAdmin } from "@/lib/admin/session";
 import { formatDateTime } from "@/lib/dates";
@@ -25,7 +27,11 @@ function DashboardFallback() {
 
 async function DashboardBody() {
   const viewer = await requireAdmin();
-  const [summary, activity] = await Promise.all([getDashboardSummary(), getRecentActivity()]);
+  const [summary, activity, sections] = await Promise.all([
+    getDashboardSummary(),
+    getRecentActivity(),
+    getHomepageSections(),
+  ]);
 
   return (
     <div className="mt-8 flex flex-col gap-8">
@@ -74,6 +80,13 @@ async function DashboardBody() {
           </div>
         </div>
       </section>
+
+      <AdminPanel
+        title="Homepage sections"
+        description="Optional bands on the public homepage. A switch here is live on the next request, without a deploy."
+      >
+        <HomepageSectionsForm sections={sections} />
+      </AdminPanel>
 
       <AdminPanel
         title="Recent activity"

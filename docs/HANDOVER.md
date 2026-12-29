@@ -1,6 +1,6 @@
 # AGA Media — handover
 
-**Written:** 22 Dec 2026, updated 24 Dec 2026 · **Build state:** stages 0–18 complete and committed. Stage 17's external half is partly executed: the site is deployed on Vercel (project `agamedia-21as`, https://agamedia-21as.vercel.app) with the development Neon branch behind it; the domain (D16), a production Neon branch and a blob store for admin uploads (D109) are still open. `docs/RUNBOOK.md` is the operating manual; this file is the map.
+**Written:** 22 Dec 2026, updated 29 Dec 2026 · **Build state:** stages 0–18 complete and committed, plus the 29 Dec refinement (D128–D136). Stage 17's external half is partly executed: the site is deployed on Vercel (project `agamedia-21as`, https://agamedia-21as.vercel.app) with the development Neon branch behind it; the domain (D16), a production Neon branch and a blob store for admin uploads (D109) are still open. `docs/RUNBOOK.md` is the operating manual; this file is the map.
 
 ---
 
@@ -9,9 +9,9 @@
 A Next.js 16 site (App Router, TypeScript, Tailwind 4, Neon Postgres, Drizzle) with:
 
 - **Public pages**: home, solutions index and four category pages, work index and case studies, about, insights index and article template, start-a-project, and the optional business assessment. Every page is server-rendered, with published-only reads and self-hiding sections when content is missing (D6).
-- **Enquiry system**: a five-step discovery form (D3), a shared Zod schema on client and server, honeypot and time-trap guards, per-IP rate limiting, a reference code, and a Server Action plus a JSON route that can answer HTTP 429.
-- **Private admin** at `/admin`: Better Auth credentials, an optimistic cookie gate plus a server-side session check on every page, action and API route; enquiry pipeline with status history and notes; project, testimonial and article CRUD with publish blockers and media validation.
-- **Motion**: a hand-written WebGL2 hero lattice behind one tested capability gate, GSAP reveals, desktop-only Lenis, and a static site everywhere else (D97–D102).
+- **Enquiry system**: an eight-screen guided questionnaire, one question per screen with pills for every choice (D128), a shared Zod schema on client and server, honeypot and time-trap guards, per-IP and per-email rate limiting, a reference code, and a Server Action plus a JSON route that can answer HTTP 429.
+- **Private admin** at `/admin`: Better Auth credentials, an optimistic cookie gate plus a server-side session check on every page, action and API route; enquiry pipeline with status history and notes; project, testimonial and article CRUD with publish blockers and media validation; and the homepage switches (testimonial band, insights row) stored in `site_setting` (D146, migration `0006`), both off by default.
+- **Motion**: GSAP reveals behind one tested capability gate, desktop-only Lenis, a CSS marquee and the project fan deck (transform and opacity only), and a static site everywhere else. The 3D hero was retired (D119); the footer wordmark parallax was retired with the oversized lockup (D135).
 - **Assessment**: a client-only weighted map from seven problems to the four categories, 25 tests over every answer combination, results before any contact capture, optional hand-off into the enquiry form.
 - **SEO and security**: one metadata helper for canonical/Open Graph/Twitter, a generated share card at `/og`, Organization/WebSite/Article JSON-LD, sitemap and robots, the full security header set, and `npm run check:site` as a repeatable audit (D103–D107).
 
@@ -94,6 +94,12 @@ None of these can be invented. The site is complete and verified locally; the de
 | 22 Dec 2026 | `check:prod` with a production-shaped environment | no blocking issues, 1 warning (media storage) |
 | 22 Dec 2026 | axe-core 4.14.1 in the browser | zero violations on all public routes, admin sign-in, a case study and an article at 1440; home, assessment and enquiry at 360 |
 | 22 Dec 2026 | 360 / 768 / 1440 sweep | no horizontal overflow, no console errors across eight routes |
+| 29 Dec 2026 | `lint`, `typecheck`, `test`, `build` | clean; 312 tests in 33 files; 44 static pages |
+| 29 Dec 2026 | `check:bundle` | motion stack 43.8 KB gzip (budget 120 KB), Lenis 6.1 KB in its own chunk |
+| 29 Dec 2026 | `check:site` and `check:site --enquiry` | 11 public routes pass; 19 sitemap URLs all 200; 18 internal links resolve; one enquiry written through `/api/enquiry` with the new payload, then removed |
+| 29 Dec 2026 | 360 / 1440 sweep, nine routes | no horizontal overflow, no console errors |
+| 29 Dec 2026 | Enquiry walkthrough in the browser | eight screens, back-and-forward keeps every answer, review screen does not self-send, submission persisted and then deleted (`db:enquiry:clear`) |
+| 29 Dec 2026 | `prefers-reduced-motion: reduce` | deck autoplay stopped, transform transitions off, marquee static and scrollable |
 
 Not recorded: Lighthouse scores, real-device testing, a deployed HTTPS response, and a restore rehearsal. Each is named in the runbook or the plan, not quietly assumed.
 
@@ -107,7 +113,8 @@ Not recorded: Lighthouse scores, real-device testing, a deployed HTTPS response,
 4. **Analytics data** — the component is wired but only renders on Vercel.
 5. **Restore rehearsal** — procedure written, not yet performed (runbook §9).
 6. **WAF rules** — to be added in the Vercel firewall; the application limiters are already in place.
-7. **Content and assets** — the logo (D18), the project covers and galleries, and the founder portrait, story and experience are supplied; still open: company values, testimonial text with permission and portraits, and the final domain (D16–D18). The site hides those sections rather than showing placeholders.
+7. **Content and assets** — the logo (D18), the project covers and galleries, and the founder portrait, story and experience are supplied; still open: **the five client logo files** (`public/brand/clients/`, see `docs/ASSETS.md` §2b — names show in type until they arrive), company values, testimonial text with permission and portraits, and the final domain (D16–D18). The site hides those sections rather than showing placeholders.
+8. **Demo content still in the development database** — the sample testimonials from `npm run db:demo` ("Sample Reviewer", one visible on the homepage) must be cleared with `npm run db:demo:clear` before launch, as D56 requires.
 
 ---
 
@@ -117,7 +124,9 @@ Not recorded: Lighthouse scores, real-device testing, a deployed HTTPS response,
 - **Lenis loads on desktop pointer devices only** and the key handling is tested (D100). Removing the gate costs mobile performance.
 - **The CSP is nonce-less** (D103). Introducing a nonce means every page renders dynamically; that is an architecture change, not a header change.
 - **Article content is restricted markdown-lite through an allowlist** (D11). Raw HTML is not an option.
-- **No price is published** (D4) and sections with no verified content disappear (D6). Do not fill them with sample copy.
+- **No price is published** (D4, D130) and sections with no verified content disappear (D6). Do not fill them with sample copy. The homepage explains how a figure is reached; it does not print one.
+- **The client marquee shows a name in type when no logo file exists** (D134). Do not draw, trace or approximate a client's mark to fill the gap.
+- **The questionnaire asks for choices, not paragraphs** (D128). Adding a required prose question to a screen undoes the reason it converts.
 - **Public reads are published-only** and re-checked in the repository (D22, D45, D48, D91).
 - **British English** everywhere (D13), including error messages and admin copy.
 

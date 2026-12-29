@@ -5,29 +5,18 @@ import { emptyEnquiryDraft, enquirySchema, type EnquiryDraft } from "./enquiry-s
 function parsed(overrides: Partial<EnquiryDraft> = {}) {
   const draft: EnquiryDraft = {
     ...emptyEnquiryDraft(),
+    situation: "starting-business",
+    needs: ["website", "automation"],
+    businessName: "Bello Interiors",
+    industry: "Property, construction and interiors",
+    currentWebsite: "bellotest.example",
+    challenge: "something-else",
+    challengeDetail: "Two businesses sharing one website.",
+    timeline: "Within 1–3 months",
+    budget: "Not sure yet",
     name: "Amina Bello",
     email: "Amina@Example.test",
-    businessName: "Bello Interiors",
-    challenge: "Enquiries arrive by WhatsApp and are lost.",
-    goal: "One place for enquiries and quotes.",
-    timeline: "Within 3–6 months",
-    engagement: "Ongoing requirement",
-    budget: "To be discussed",
-    businessDescription: "Interior fit-out for offices.",
-    targetCustomer: "Facilities managers",
-    howFound: "Referrals",
-    averageSale: "Mid five figures",
-    currentWebsite: "bellotest.example",
-    socialPlatforms: "Instagram, LinkedIn",
-    needs: ["website", "automation"],
-    websitePurpose: "Show work and take enquiries.",
-    websiteReferences: "Three competitor sites",
-    manualProcess: "Quotes are written by hand in Word.",
-    toolsUsed: "WhatsApp, Excel",
-    desiredWorkflow: "A form that creates a quote draft.",
-    /* Given while another branch was active, then deselected: must not persist. */
-    marketingGoal: "Grow reach",
-    success: "No enquiry is lost.",
+    whatsapp: "07026045078",
     anythingElse: "Prefers a call on Tuesdays.",
     ...overrides,
   };
@@ -38,69 +27,62 @@ function parsed(overrides: Partial<EnquiryDraft> = {}) {
 
 describe("enquiryColumns", () => {
   it("maps the scalars and keeps the first need as the primary type", () => {
-    const data = parsed();
-    expect(enquiryColumns(data)).toEqual({
+    expect(enquiryColumns(parsed())).toEqual({
       name: "Amina Bello",
       email: "Amina@Example.test",
-      whatsapp: null,
+      whatsapp: "07026045078",
       businessName: "Bello Interiors",
       businessLocation: null,
-      industry: null,
+      industry: "Property, construction and interiors",
       enquiryType: "website",
-      budget: "To be discussed",
-      timeline: "Within 3–6 months",
-      mainChallenge: "Enquiries arrive by WhatsApp and are lost.",
-      desiredOutcome: "One place for enquiries and quotes.",
+      budget: "Not sure yet",
+      timeline: "Within 1–3 months",
+      mainChallenge: "Something else",
+      desiredOutcome: null,
     });
   });
 
   it("uses null for every unanswered optional column", () => {
-    const data = parsed({ budget: "", whatsapp: "" });
+    const data = parsed({ budget: "", whatsapp: "", industry: "" });
     expect(enquiryColumns(data).budget).toBeNull();
     expect(enquiryColumns(data).whatsapp).toBeNull();
+    expect(enquiryColumns(data).industry).toBeNull();
   });
 });
 
 describe("enquiryAnswerRows", () => {
-  it("stores supplementary answers, the needs list and the engagement", () => {
-    const rows = enquiryAnswerRows(parsed());
-    const keys = rows.map((row) => row.questionKey);
-
-    expect(keys).toContain("businessDescription");
-    expect(keys).toContain("targetCustomer");
-    expect(keys).toContain("howFound");
-    expect(keys).toContain("averageSale");
-    expect(keys).toContain("currentWebsite");
-    expect(keys).toContain("socialPlatforms");
-    expect(keys).toContain("websitePurpose");
-    expect(keys).toContain("manualProcess");
-    expect(keys).toContain("success");
-    expect(keys).toContain("engagement");
-    expect(keys).toContain("anythingElse");
+  it("stores the situation as a readable choice, not an internal id", () => {
+    const row = enquiryAnswerRows(parsed()).find((entry) => entry.questionKey === "situation");
+    expect(row).toEqual({
+      questionKey: "situation",
+      answer: "I'm starting a business",
+      answerType: "choice",
+    });
   });
 
-  it("does not store a conditional answer from a deselected need", () => {
-    const rows = enquiryAnswerRows(parsed());
-    expect(rows.map((row) => row.questionKey)).not.toContain("marketingGoal");
-  });
-
-  it("stores the full need list as JSON and the engagement as a choice", () => {
-    const rows = enquiryAnswerRows(parsed());
-    const needs = rows.find((row) => row.questionKey === "needs");
-    const engagement = rows.find((row) => row.questionKey === "engagement");
-
+  it("stores the full need list as JSON so the dashboard can label it", () => {
+    const needs = enquiryAnswerRows(parsed()).find((entry) => entry.questionKey === "needs");
     expect(needs).toEqual({
       questionKey: "needs",
       answer: JSON.stringify(["website", "automation"]),
       answerType: "multi_choice",
     });
-    expect(engagement?.answerType).toBe("choice");
+  });
+
+  it("stores the optional answers that were given", () => {
+    const keys = enquiryAnswerRows(parsed()).map((row) => row.questionKey);
+    expect(keys).toContain("currentWebsite");
+    expect(keys).toContain("challengeDetail");
+    expect(keys).toContain("anythingElse");
   });
 
   it("omits empty optional answers rather than storing blanks", () => {
-    const rows = enquiryAnswerRows(parsed({ success: "", anythingElse: "" }));
+    const rows = enquiryAnswerRows(
+      parsed({ currentWebsite: "", challengeDetail: "", anythingElse: "", challenge: "more-sales" }),
+    );
     const keys = rows.map((row) => row.questionKey);
-    expect(keys).not.toContain("success");
+    expect(keys).not.toContain("currentWebsite");
+    expect(keys).not.toContain("challengeDetail");
     expect(keys).not.toContain("anythingElse");
   });
 });

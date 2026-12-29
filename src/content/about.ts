@@ -1,10 +1,11 @@
 /**
- * About copy, derived from PRODUCT_BLUEPRINT sections 1.4, 1.5 and 15.7.
- * Nothing here invents a team size, a history or a result. The founder
- * introduction, portrait, experience and values are deliberately absent until
- * the founder supplies them in their own words (ASSETS.md).
+ * About copy, rewritten 29 Dec 2026 around the company rather than its founder.
+ *
+ * Every claim here is either already published on the site or comes from the
+ * founder's own supplied words (ASSETS.md, 24 Dec 2026). Nothing invents an
+ * office, a team size, a client or an award. The founder appears as Leadership,
+ * after the company has said who it is and how it works.
  */
-
 export type AboutBlock = {
   id: string;
   label: string;
@@ -14,30 +15,39 @@ export type AboutBlock = {
 
 export const aboutBlocks: AboutBlock[] = [
   {
-    id: "philosophy",
-    label: "Philosophy",
+    id: "who-we-are",
+    label: "Who we are",
+    title: "Strategy, design and technology, used together.",
+    paragraphs: [
+      "AGA Media is a business growth and innovation company. We help a business go from a problem in its market or its operations to something that works in front of real customers.",
+      "We work with people starting a business, established businesses whose digital presence has fallen behind how they actually operate, and organisations that need a platform to run on rather than another brochure.",
+    ],
+  },
+  {
+    id: "why-we-exist",
+    label: "Why we exist",
+    title: "Businesses do not stall for lack of ambition.",
+    paragraphs: [
+      "They stall because customers cannot find them, because enquiries arrive and then go nowhere, or because a process that should take minutes takes an afternoon. Those are solvable problems, and they are usually solvable with less technology than people expect.",
+      "AGA exists to find those points and fix them properly: more of the right enquiries, less repeated admin, and a digital presence that reflects the quality of the work behind it.",
+    ],
+  },
+  {
+    id: "what-we-believe",
+    label: "What we believe",
     title: "Understand the problem before recommending the technology.",
     paragraphs: [
-      "Most businesses do not arrive with a technology problem. They arrive with a commercial one: a market they cannot reach, an offer no one can follow, a process that takes more hours than it should.",
-      "The work starts with that problem, not with a platform. If a simpler answer does the job, it is the right answer, even when a larger build would be easier to sell.",
+      "Before proposing anything we learn how the business makes money, what its customers expect, and where the friction actually sits. The recommendation follows that answer, not the other way round.",
+      "If a simpler or cheaper route does the job, it is the right recommendation. Every project is built to be handed over: real data in a real database, a design system rather than one-off screens, and notes the next person can work from.",
     ],
   },
   {
-    id: "technology",
-    label: "Approach to technology",
-    title: "Fewer parts, chosen deliberately.",
+    id: "how-we-work",
+    label: "How we work",
+    title: "Collaborative, practical and finished.",
     paragraphs: [
-      "Every tool on a project has to earn its place. A stack that is smaller, understood and maintained is worth more to a business than one assembled from whatever is fashionable that year.",
-      "That means the same discipline on every project: real data in a real database, a design system instead of one-off screens, and a handover that leaves the client owning what was built.",
-    ],
-  },
-  {
-    id: "operation",
-    label: "How the studio works",
-    title: "Founder-led, deliberately small.",
-    paragraphs: [
-      "AGA Media is founder-led. The work is done by the founder and the specialists a project actually needs, rather than by a large internal team presented on a team page.",
-      "That keeps the person who understands the problem in the room where the decisions are made, and it keeps the promises on this site tied to real capacity.",
+      "We work in short, visible stages. You see the work as it is made, decisions are written down, and changes are quoted before they are made rather than explained afterwards.",
+      "We ask direct questions and give direct answers, including when the honest answer is that something is not worth building yet.",
     ],
   },
 ];
@@ -45,8 +55,7 @@ export const aboutBlocks: AboutBlock[] = [
 /**
  * The founder's own words and photograph, supplied 24 Dec 2026 (ASSETS.md).
  * Every line below is the founder's text; nothing is added, reordered into a
- * claim or dressed up with a number that was not given. `values` stays empty
- * until a list is supplied, and the section hides whatever is still missing.
+ * claim or dressed up with a number that was not given.
  */
 export type Founder = {
   name: string;
@@ -80,4 +89,12 @@ export const founder: Founder | null = {
   imageWidth: 451,
   imageHeight: 451,
 };
+
+/**
+ * The company line under the founder's name. It says what the founder does,
+ * not how many people the company employs — no team size is claimed anywhere.
+ */
+export const leadershipNote =
+  "AGA Media is led by its founder, who stays on client projects from the first conversation to handover. Work that needs a specialist skill is brought in for that stage.";
+
 export const values: string[] = [];

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { serviceCategories, serviceCategoryById } from "./services";
 
 describe("the four service categories", () => {
-  it("are exactly the blueprint's four, in order", () => {
+  it("are exactly the four published categories, in order", () => {
     expect(serviceCategories.map((category) => category.id)).toEqual([
       "market-entry",
       "digital-products",
@@ -17,27 +17,33 @@ describe("the four service categories", () => {
     ]);
   });
 
-  it("answer every question the page template asks", () => {
+  it("explain themselves in short, plain copy", () => {
     for (const category of serviceCategories) {
       expect(category.problem.length).toBeGreaterThan(0);
-      expect(category.audience.length).toBeGreaterThan(0);
       expect(category.services.length).toBeGreaterThan(0);
-      expect(category.process.length).toBeGreaterThan(0);
-      expect(category.receives.length).toBeGreaterThan(0);
       expect(category.pricingApproach.length).toBeGreaterThan(0);
+      /* Short enough to read standing up, on a phone. */
+      expect(category.purpose.length).toBeLessThanOrEqual(220);
+      expect(category.problem.length).toBeLessThanOrEqual(220);
     }
   });
 
   it("publish no figure in the pricing approach", () => {
     for (const category of serviceCategories) {
       expect(category.pricingApproach).not.toMatch(/[0-9]/);
-      expect(category.pricingApproach).not.toMatch(/[£$€]/);
+      expect(category.pricingApproach).not.toMatch(/[£$€₦]/);
     }
   });
 
-  it("never repeat a service name across two categories", () => {
+  it("never list the same deliverable under two categories", () => {
     const names = serviceCategories.flatMap((category) => category.services);
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("avoid jargon in the description", () => {
+    for (const category of serviceCategories) {
+      expect(category.purpose).not.toMatch(/synerg|leverage|holistic|cutting-edge|bespoke solutions/i);
+    }
   });
 });
 

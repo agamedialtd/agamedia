@@ -25,7 +25,7 @@ describe("pageMetadata", () => {
   it("uses the site default title on the homepage", () => {
     const metadata = pageMetadata({ description: "Studio.", path: "/" }, base);
     expect(metadata.title).toBeUndefined();
-    expect(metadata.openGraph?.title).toBe("AGA Media — Better digital infrastructure. Greater room to grow.");
+    expect(metadata.openGraph?.title).toBe("AGA Media — Websites, digital products and business systems");
     expect(metadata.alternates?.canonical).toBe("https://example.test/");
   });
 
@@ -75,6 +75,6 @@ describe("pageTitle", () => {
   });
 
   it("falls back to the site default", () => {
-    expect(pageTitle()).toContain("Better digital infrastructure");
+    expect(pageTitle()).toContain("Websites, digital products and business systems");
   });
 });

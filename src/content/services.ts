@@ -1,158 +1,85 @@
-export type ProblemKey = "visibility" | "conversion" | "operations";
-
 export type ServiceCategory = {
   id: "market-entry" | "digital-products" | "business-systems" | "market-visibility";
   name: string;
+  /** One or two plain sentences: what this category does. */
   purpose: string;
-  /** The nine blueprint questions (section 5), answered plainly. */
+  /** The business problem it addresses, in the words a client would use. */
   problem: string;
-  audience: string[];
+  /** Tangible deliverables. One name per line, never a promise of scope. */
   services: string[];
-  process: string[];
-  receives: string[];
+  /** How work in this category is costed. No figure is published (D4). */
   pricingApproach: string;
-  problems: ProblemKey[];
 };
 
 /**
- * The four commercial categories from PRODUCT_BLUEPRINT section 2. The service
- * names are the blueprint's, not a wish list: nothing here is offered unless the
- * blueprint lists it. No figure is published anywhere (D4).
+ * The four commercial categories. Rewritten 29 Dec 2026: same four names, one
+ * plain sentence each instead of nine blueprint questions, and no overlap
+ * between the deliverable lists. Nothing here is offered unless the business
+ * can deliver it, and no figure is published anywhere.
  */
 export const serviceCategories: ServiceCategory[] = [
   {
     id: "market-entry",
     name: "Market Entry",
     purpose:
-      "A credible, professional presence from the first day the business is visible.",
+      "For businesses that are about to be seen. We build the identity and the first digital presence, so you look established from day one.",
     problem:
-      "The business is about to be visible, and the first impression has to do the work: who you are, what you sell, and why anyone should trust it.",
-    audience: [
-      "A business preparing to launch",
-      "An established business entering a new market",
-      "A business whose site no longer matches what it does",
-    ],
-    process: [
-      "Discover: the offer, the buyer, and the first questions they ask.",
-      "Strategise: the pages that must exist at launch, and the ones that can wait.",
-      "Build: identity and site in reviewable stages.",
-      "Optimise: read the first weeks and fix what the evidence shows.",
-    ],
-    receives: [
-      "A brand system: mark, type and colour, with usage rules",
-      "A site for the pages that matter at launch",
-      "Handover notes for whoever maintains it next",
-    ],
-    pricingApproach:
-      "Scoped per project after discovery: a fixed price for a defined launch scope, with any change quoted before it is made. No figure is published because the scope decides it.",
+      "You are launching, and the first impression has to do the work: who you are, what you sell, and why anyone should trust it.",
     services: [
-      "Brand identity and visual systems",
-      "Website design and development",
+      "Brand identity and visual system",
+      "Launch website",
       "Business landing pages",
-      "Digital presence foundations",
+      "Launch foundations",
     ],
-    problems: ["conversion"],
+    pricingApproach: "One fixed price, agreed once the launch scope is clear.",
   },
   {
     id: "digital-products",
     name: "Digital Products",
-    purpose: "Platforms that support the way the business actually delivers its work.",
+    purpose:
+      "For services that need somewhere to happen. We build the product your customers or your team use, instead of email, paper and spreadsheets.",
     problem:
-      "The service the business sells needs a digital product around it, and the work is currently done by hand, by email or in a spreadsheet.",
-    audience: [
-      "A business selling a service that needs its own interface",
-      "A team running a process customers could complete themselves",
-      "A business replacing a manual workflow with a product",
-    ],
-    process: [
-      "Discover: the current process, and where it breaks.",
-      "Strategise: the smallest product that removes the break.",
-      "Build: interface, permissions and data, in stages.",
-      "Optimise: watch real use, then refine.",
-    ],
-    receives: [
-      "A working product, tested against the real process",
-      "Administration access and a short operating guide",
-      "The code in your repository, not ours",
-    ],
-    pricingApproach:
-      "Priced in phases: discovery, then a build phase per product area, each quoted before it starts. The total depends on how much of the process the product has to own.",
+      "Customers queue in your inbox and your team retypes the same information, because the service has no home of its own.",
     services: [
-      "Corporate and e-commerce websites",
-      "Web applications",
-      "Customer portals",
-      "Booking platforms",
-      "Internal web tools",
+      "Ecommerce store",
+      "Web application",
+      "Customer portal",
+      "Booking platform",
+      "Internal web tool",
     ],
-    problems: ["conversion"],
+    pricingApproach: "Priced in phases, so the product can grow without rebuilding what already works.",
   },
   {
     id: "business-systems",
     name: "Business Systems",
     purpose:
-      "Technology and process automation that make daily operations easier to manage.",
+      "For the work behind the business. We connect the tools you already use and remove the steps that cost your team time every week.",
     problem:
-      "Too much of the day goes on work a system should be doing: copying between tools, checking stock by hand, asking someone for a number.",
-    audience: [
-      "A business whose operations outgrew its tools",
-      "A team moving from paper or spreadsheets to a system",
-      "A business connecting tools that do not talk to each other",
-    ],
-    process: [
-      "Discover: follow the work as it happens.",
-      "Strategise: decide what to automate, and what to keep human.",
-      "Build: the system, the integrations, and the views people need.",
-      "Optimise: remove the steps that still cost time.",
-    ],
-    receives: [
-      "The system itself, with the integrations it needs",
-      "Dashboards for the people who make decisions",
-      "A written record of how it works",
-    ],
-    pricingApproach:
-      "Quoted per phase after discovery, because integrations are where the effort hides. No figure is published until the tools and the data are known.",
+      "Too much of the day goes on copying, checking and re-entering information that a system should handle.",
     services: [
-      "Business process automation",
       "Workflow automation",
-      "CRM implementation and integration",
+      "CRM setup and integration",
       "Custom dashboards",
-      "Data collection systems",
       "Application integrations",
+      "Data collection systems",
     ],
-    problems: ["operations"],
+    pricingApproach: "Quoted per phase, once the current process and the systems involved are understood.",
   },
   {
     id: "market-visibility",
     name: "Market Visibility",
-    purpose: "Being easier to discover, easier to understand and easier to trust.",
+    purpose:
+      "For businesses people cannot find or do not choose. We make you easier to discover, easier to understand and easier to enquire about.",
     problem:
-      "The business is findable but not chosen: the site ranks for its own name and nothing else, and visitors leave without enquiring.",
-    audience: [
-      "A business with a site that does not bring enquiries",
-      "A business whose offer is stronger than its search ranking suggests",
-      "A business whose local presence is invisible",
-    ],
-    process: [
-      "Discover: what people search, what they find, and what they do next.",
-      "Strategise: the terms worth owning at this stage of the business.",
-      "Build: technical fixes, page structure and content that answers the search.",
-      "Optimise: measure enquiries, not impressions.",
-    ],
-    receives: [
-      "A technical and content plan tied to real search terms",
-      "Pages rewritten to answer the questions people search",
-      "A monthly view of what changed in search and enquiries",
-    ],
-    pricingApproach:
-      "A monthly retainer or a fixed engagement, agreed after the audit. No figure is published because the work depends on the site and the competition.",
+      "You are findable but not chosen: the site ranks for its own name, and visitors leave without taking the next step.",
     services: [
       "Search engine optimisation",
       "Answer engine optimisation",
-      "Technical SEO",
+      "Content strategy",
       "Local search visibility",
-      "Website conversion optimisation",
+      "Conversion optimisation",
     ],
-    problems: ["visibility", "conversion"],
+    pricingApproach: "Agreed as a fixed engagement or a monthly arrangement, after the audit.",
   },
 ];
 

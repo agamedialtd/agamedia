@@ -40,8 +40,8 @@ export default function WorkPage({ searchParams }: PageProps<"/work">) {
           Selected projects.
         </h1>
         <p className="mx-auto mt-6 max-w-[52ch] text-center text-[15px] leading-relaxed text-d-muted">
-          Five completed projects. Each case study appears once its write-up, imagery and framing
-          are checked, so nothing here is presented as finished before it is.
+          Five completed projects. Open any one for the problem, what was built, and the captures
+          from the finished work.
         </p>
 
         <Suspense fallback={<WorkFallback />}>

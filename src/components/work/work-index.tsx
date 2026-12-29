@@ -60,14 +60,14 @@ export async function WorkIndex({ searchParams }: { searchParams: Promise<WorkQu
 
   if (projects.length === 0) {
     return (
-      <div className="mx-auto mt-10 max-w-[820px] rounded-2xl border border-d-line bg-d-surface p-8 text-center md:p-12">
+      <div className="rounded-[28px] border border-d-line bg-d-surface p-8 text-center md:p-12">
         <p className="font-mono text-[10px] tracking-[0.18em] text-d-muted uppercase">Portfolio</p>
         <h2 className="mx-auto mt-4 max-w-[24ch] text-[22px] leading-snug font-medium tracking-[-0.01em]">
-          Case studies are in preparation.
+          Case studies are being written.
         </h2>
         <p className="mx-auto mt-3 max-w-[52ch] text-[14px] leading-relaxed text-d-muted">
-          Five projects are completed and confirmed. Each case study is published here once its
-          write-up, imagery and framing are checked. Nothing is presented as finished before then.
+          Five projects are complete. Each case study appears here once its write-up and imagery are
+          confirmed, rather than being presented as finished before it is.
         </p>
         <p className="mt-6">
           <Link
@@ -103,19 +103,18 @@ export async function WorkIndex({ searchParams }: { searchParams: Promise<WorkQu
       </nav>
 
       <p className="mt-6 text-center font-mono text-[10px] tracking-[0.16em] text-d-muted uppercase">
-        {visible.length} published
+        {visible.length} {visible.length === 1 ? "project" : "projects"}
         {requested === undefined ? "" : ` in ${requested}`}
       </p>
 
       {visible.length === 0 ? (
-        <div className="mx-auto mt-8 max-w-[820px] rounded-2xl border border-d-line bg-d-surface p-8 text-center">
-          <p className="font-mono text-[10px] tracking-[0.18em] text-d-muted uppercase">Filter</p>
-          <h2 className="mx-auto mt-4 max-w-[26ch] text-[20px] leading-snug font-medium tracking-[-0.01em]">
-            No published case study in this category yet.
+        <div className="rounded-[28px] border border-d-line bg-d-surface p-8 text-center">
+          <h2 className="mx-auto max-w-[26ch] text-[20px] leading-snug font-medium tracking-[-0.01em]">
+            No project in this category yet.
           </h2>
           <p className="mx-auto mt-3 max-w-[52ch] text-[14px] leading-relaxed text-d-muted">
-            The filters only list categories a published project actually uses. Clear the filter to
-            see everything that is live.
+            The filters only list categories a published project uses. Clear the filter to see
+            everything that is live.
           </p>
           <p className="mt-6">
             <Link
